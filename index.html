@@ -2571,6 +2571,124 @@
         }
       }
 
+      /* ═══════ DOWNLOAD FAB + MODAL ═══════ */
+      .dl-fab {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        z-index: 9999;
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+        transition: var(--transition);
+      }
+      .dl-fab.show {
+        display: flex;
+      }
+      .dl-fab:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+      .dl-fab svg {
+        width: 24px;
+        height: 24px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .dl-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 10002;
+        background: rgba(0, 0, 0, 0.4);
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+      .dl-overlay.show {
+        display: flex;
+      }
+
+      .dl-card {
+        position: relative;
+        max-width: 400px;
+        width: 90%;
+        padding: 40px;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        text-align: center;
+      }
+      .dl-card h3 {
+        margin: 0 0 12px;
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        color: var(--text);
+      }
+      .dl-card p {
+        margin: 0 0 28px;
+        color: var(--text-light);
+        font-size: 0.95rem;
+        line-height: 1.6;
+      }
+      .dl-card .btn {
+        display: block;
+        width: 100%;
+        margin-bottom: 12px;
+        text-align: center;
+        text-decoration: none;
+        box-sizing: border-box;
+      }
+      .dl-card .btn:last-of-type {
+        margin-bottom: 0;
+      }
+
+      .dl-close {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-light);
+        cursor: pointer;
+        line-height: 1;
+        transition: var(--transition);
+      }
+      .dl-close:hover {
+        color: var(--text);
+      }
+
+      @media (max-width: 600px) {
+        .dl-fab {
+          bottom: 20px;
+          right: 20px;
+          width: 48px;
+          height: 48px;
+        }
+        .dl-fab svg {
+          width: 20px;
+          height: 20px;
+        }
+        .dl-card {
+          padding: 28px 20px;
+          max-width: 340px;
+        }
+      }
+
       .reveal {
         opacity: 0;
         transform: translateY(32px);
@@ -2611,6 +2729,22 @@
 
     <!-- ═══════ PORTFOLIO ═══════ -->
     <div id="portfolio"></div>
+
+    <!-- Download FAB -->
+    <button class="dl-fab" id="dlFab" aria-label="Download">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+
+    <!-- Download modal overlay -->
+    <div class="dl-overlay" id="dlOverlay">
+      <div class="dl-card">
+        <button class="dl-close" id="dlClose">&times;</button>
+        <h3>Get Your Template</h3>
+        <p>Visit our products page or send us a message on Facebook to get started.</p>
+        <a href="https://vibecheckkits-products.netlify.app/" target="_blank" rel="noopener noreferrer" class="btn btn-pri">Visit Products Page</a>
+        <a href="https://www.facebook.com/profile.php?id=61578198844207" target="_blank" rel="noopener noreferrer" class="btn btn-sec">Message Us on Facebook</a>
+      </div>
+    </div>
 
     <script>
       /* ═══════════════════════════════════════════
@@ -3260,6 +3394,10 @@
         else port.innerHTML = buildHTML(C, A);
 
         port.classList.add("show");
+
+        // Show download FAB when portfolio is visible
+        const dlFab = document.getElementById("dlFab");
+        if (dlFab) dlFab.classList.add("show");
 
         setTimeout(() => {
           initAnim(A);
@@ -5220,6 +5358,16 @@
         bindHovers();
         bindMagnets();
       }
+      // Download button modal logic
+      document.getElementById("dlFab")?.addEventListener("click", () => {
+        document.getElementById("dlOverlay")?.classList.add("show");
+      });
+      document.getElementById("dlOverlay")?.addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) e.currentTarget.classList.remove("show");
+      });
+      document.getElementById("dlClose")?.addEventListener("click", () => {
+        document.getElementById("dlOverlay")?.classList.remove("show");
+      });
     </script>
   </body>
 </html>
