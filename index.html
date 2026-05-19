@@ -1,0 +1,5225 @@
+<!--
+  ============================================================
+  VIBE CHECK KITS v2 — Portfolio Starter Template
+  Generated from template14-prompt.md specification
+  ============================================================
+
+  HOW TO CUSTOMISE:
+  ─────────────────
+  1. COLOURS  → Edit the :root {} block below:
+       --bg, --bg2, --bg-alt    : background tones
+       --accent, --accent-dark  : primary colour
+       --accent2, --accent2-dark: secondary colour
+       --text, --text-light     : text colours
+
+  2. TEXT     → Edit the JavaScript content maps:
+       heroMap        — hero headlines and bios
+       getServicesFor — service card content
+       getProjectsFor — project card content
+       getTestimonials— testimonial quotes
+       getPricingFor  — pricing tiers
+
+  3. IMAGES   → Replace .card-image-placeholder gradients with
+       <img src="your-image.jpg"> tags.
+
+  4. FONTS    → Swap the Google Fonts <link> and update
+       --font-body / --font-display variables.
+
+  5. ICONS    → Uses Lucide Icons (CDN). Change data-lucide="..." values.
+
+  Dependencies (all CDN):
+    • Google Fonts — Space Grotesk + Inter
+    • GSAP 3 + ScrollTrigger
+    • Lucide Icons
+  ============================================================
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Vibe Check Kits — Portfolio Starter</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+      /* ═══════════ CUSTOM PROPERTIES ═══════════ */
+      :root {
+        --bg: #fefcf3;
+        --bg2: #f5f0e6;
+        --bg-alt: #f8f4ec;
+        --accent: #7d9e81;
+        --accent-dark: #5c7d60;
+        --accent2: #e07a5f;
+        --accent2-dark: #c4613f;
+        --text: #2a2a2a;
+        --text-light: #6e6e6e;
+        --text-muted: #a0a0a0;
+        --card-bg: rgba(255, 255, 255, 0.72);
+        --card-border: rgba(125, 158, 129, 0.14);
+        --glass: rgba(255, 255, 255, 0.38);
+        --glass-border: rgba(255, 255, 255, 0.5);
+        --font-body: "Inter", -apple-system, sans-serif;
+        --font-display: "Space Grotesk", "Inter", sans-serif;
+        --radius: 20px;
+        --radius-sm: 12px;
+        --shadow: 0 4px 32px rgba(0, 0, 0, 0.05);
+        --shadow-hover: 0 20px 60px rgba(0, 0, 0, 0.1);
+        --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        --gap: 140px;
+      }
+
+      /* ═══════════ RESET ═══════════ */
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        font-size: 16px;
+      }
+      body {
+        font-family: var(--font-body);
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      button {
+        font-family: inherit;
+        border: none;
+        cursor: pointer;
+        background: none;
+      }
+      input {
+        font-family: inherit;
+      }
+
+      /* ═══════════ GRAIN OVERLAY ═══════════ */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 99990;
+        pointer-events: none;
+        opacity: 0.028;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 180px;
+      }
+
+      /* ═══════════ SCROLL PROGRESS ═══════════ */
+      .scroll-progress {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        z-index: 99999;
+        width: 0%;
+        pointer-events: none;
+      }
+
+      /* ═══════════ CUSTOM CURSOR ═══════════ */
+      .cur-ring {
+        position: fixed;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 2px solid var(--accent);
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+        transition:
+          width 0.3s,
+          height 0.3s,
+          background 0.3s,
+          border-color 0.3s,
+          box-shadow 0.3s;
+        opacity: 0;
+      }
+      .cur-ring.vis {
+        opacity: 1;
+      }
+      .cur-ring.hov {
+        width: 56px;
+        height: 56px;
+        background: rgba(224, 122, 95, 0.12);
+        border-color: var(--accent2);
+        box-shadow: 0 0 30px rgba(224, 122, 95, 0.25);
+      }
+      .cur-dot {
+        position: fixed;
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        pointer-events: none;
+        z-index: 99999;
+        transform: translate(-50%, -50%);
+        transition: background 0.3s;
+        opacity: 0;
+      }
+      .cur-dot.vis {
+        opacity: 1;
+      }
+      .cur-dot.hov {
+        background: var(--accent2);
+      }
+      .cur-ripple {
+        position: fixed;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99998;
+        width: 50px;
+        height: 50px;
+        transform: translate(-50%, -50%) scale(0);
+        background: radial-gradient(
+          circle,
+          rgba(224, 122, 95, 0.3) 0%,
+          transparent 70%
+        );
+      }
+      @media (min-width: 769px) {
+        html,
+        body,
+        a,
+        button,
+        input,
+        textarea,
+        select {
+          cursor: none !important;
+        }
+      }
+      @media (max-width: 768px) {
+        .cur-ring,
+        .cur-dot {
+          display: none !important;
+        }
+      }
+
+      /* ═══════════ QUESTIONNAIRE ═══════════ */
+      #quiz {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        overflow-y: auto;
+      }
+      .quiz-mesh {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        z-index: 0;
+      }
+      .quiz-mesh canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .quiz-box {
+        max-width: 580px;
+        width: 100%;
+        text-align: center;
+        position: relative;
+        z-index: 2;
+      }
+      .quiz-logo {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 48px;
+      }
+      .quiz-logo span {
+        color: var(--accent2);
+      }
+      .quiz-step {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 10px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+      }
+      .quiz-bar-track {
+        width: 100%;
+        height: 3px;
+        background: rgba(0, 0, 0, 0.06);
+        border-radius: 3px;
+        margin-bottom: 48px;
+        overflow: hidden;
+      }
+      .quiz-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        border-radius: 3px;
+        transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .quiz-q {
+        font-family: var(--font-display);
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        font-weight: 700;
+        line-height: 1.25;
+        margin-bottom: 36px;
+      }
+      .quiz-opts {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+      .quiz-opt {
+        padding: 16px 22px;
+        border-radius: 14px;
+        border: 1.5px solid rgba(0, 0, 0, 0.07);
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(8px);
+        font-size: 0.95rem;
+        font-weight: 500;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        transition: all 0.25s ease;
+      }
+      .quiz-key {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: rgba(0, 0, 0, 0.04);
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        transition: all 0.25s;
+      }
+      .quiz-opt:hover {
+        border-color: var(--accent);
+        transform: translateX(4px);
+        background: rgba(255, 255, 255, 0.85);
+      }
+      .quiz-opt:hover .quiz-key {
+        background: var(--accent);
+        color: #fff;
+      }
+      .quiz-opt.sel {
+        border-color: var(--accent);
+        background: rgba(125, 158, 129, 0.08);
+      }
+      .quiz-opt.sel .quiz-key {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      /* Swatch options */
+      .quiz-opts.swatches {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+      }
+      .quiz-opt.swatch {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        padding: 0;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        gap: 0;
+      }
+      .swatch-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        margin-bottom: 4px;
+      }
+      .swatch-lbl {
+        font-size: 0.58rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--text-muted);
+      }
+      .quiz-opt.swatch.sel {
+        border-color: var(--text);
+        transform: scale(1.1);
+      }
+
+      /* Text input (Q11) */
+      .quiz-input {
+        width: 100%;
+        max-width: 400px;
+        padding: 16px 24px;
+        border-radius: 14px;
+        border: 1.5px solid rgba(0, 0, 0, 0.08);
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(8px);
+        font-size: 1.1rem;
+        font-family: var(--font-display);
+        font-weight: 600;
+        text-align: center;
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.3s;
+      }
+      .quiz-input::placeholder {
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+      .quiz-input:focus {
+        border-color: var(--accent);
+      }
+
+      /* Nav buttons */
+      .quiz-nav {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+      .qn-btn {
+        padding: 13px 36px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        letter-spacing: 0.3px;
+      }
+      .qn-btn.pri {
+        background: var(--text);
+        color: var(--bg);
+      }
+      .qn-btn.pri:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      }
+      .qn-btn.pri:disabled {
+        opacity: 0.25;
+        transform: none;
+        box-shadow: none;
+      }
+      .qn-btn.sec {
+        color: var(--text-muted);
+      }
+      .qn-btn.sec:hover {
+        color: var(--text);
+      }
+
+      /* ═══════════ LOADER ═══════════ */
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 10001;
+        background: var(--bg);
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 24px;
+      }
+      #loader.on {
+        display: flex;
+      }
+      .ld-text {
+        font-family: var(--font-display);
+        font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+        font-weight: 600;
+        text-align: center;
+      }
+      .ld-track {
+        width: 200px;
+        height: 3px;
+        background: rgba(0, 0, 0, 0.06);
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .ld-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        border-radius: 3px;
+        width: 0%;
+        transition: width 0.3s;
+      }
+      .ld-step {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        letter-spacing: 0.5px;
+      }
+
+      /* ═══════════ PORTFOLIO ═══════════ */
+      #portfolio {
+        display: none;
+        opacity: 0;
+      }
+      #portfolio.show {
+        display: block;
+        animation: pIn 1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+      @keyframes pIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* ═══════════ NAV ═══════════ */
+      .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 9000;
+        padding: 0 48px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(254, 252, 243, 0.75);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        transition: all 0.4s;
+      }
+      .nav.shrink {
+        height: 60px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      }
+      .nav-logo {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+      }
+      .nav-logo .dot {
+        color: var(--accent2);
+      }
+      .nav-links {
+        display: flex;
+        gap: 32px;
+        align-items: center;
+      }
+      .nav-links a {
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text-light);
+        transition: color 0.3s;
+        position: relative;
+      }
+      .nav-links a:not(.nav-cta)::after {
+        content: "";
+        position: absolute;
+        bottom: -6px;
+        left: 0;
+        width: 0;
+        height: 1.5px;
+        background: var(--accent);
+        transition: width 0.3s;
+      }
+      .nav-links a:not(.nav-cta):hover {
+        color: var(--text);
+      }
+      .nav-links a:not(.nav-cta):hover::after {
+        width: 100%;
+      }
+      .nav-cta {
+        padding: 9px 22px;
+        border-radius: 50px;
+        background: var(--text);
+        color: var(--bg) !important;
+        font-weight: 600;
+        font-size: 0.82rem;
+        letter-spacing: 0.3px;
+        transition: all 0.3s;
+      }
+      .nav-cta:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      }
+      .mob-tog {
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+        padding: 4px;
+      }
+      .mob-tog span {
+        display: block;
+        width: 22px;
+        height: 1.5px;
+        background: var(--text);
+        border-radius: 2px;
+        transition: var(--transition);
+      }
+
+      /* ═══════════ SECTIONS ═══════════ */
+      .sec-wrap {
+        position: relative;
+        overflow: hidden;
+      }
+      section {
+        padding: var(--gap) 48px;
+        max-width: 1200px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .sec-label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .sec-label::before {
+        content: "";
+        width: 24px;
+        height: 1.5px;
+        background: var(--accent);
+      }
+      .sec-h {
+        font-family: var(--font-display);
+        font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        letter-spacing: -1.5px;
+      }
+      .sec-p {
+        font-size: 1.05rem;
+        color: var(--text-light);
+        max-width: 520px;
+        line-height: 1.75;
+      }
+      .sec-alt {
+        background: var(--bg-alt);
+      }
+      .sec-divider {
+        width: 100%;
+        height: 120px;
+        position: relative;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .sec-divider svg {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+      }
+
+      /* Floating elements */
+      .fl {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .fl-1 {
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(
+          circle,
+          rgba(125, 158, 129, 0.09) 0%,
+          transparent 70%
+        );
+        top: -100px;
+        right: -100px;
+        filter: blur(40px);
+      }
+      .fl-2 {
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(224, 122, 95, 0.07) 0%,
+          transparent 70%
+        );
+        bottom: -50px;
+        left: -80px;
+        filter: blur(40px);
+      }
+      .fl-3 {
+        width: 8px;
+        height: 8px;
+        background: var(--accent);
+        opacity: 0.25;
+        top: 20%;
+        left: 10%;
+      }
+      .fl-4 {
+        width: 6px;
+        height: 6px;
+        background: var(--accent2);
+        opacity: 0.2;
+        top: 60%;
+        right: 15%;
+      }
+      .fl-5 {
+        width: 120px;
+        height: 120px;
+        border: 1px solid rgba(125, 158, 129, 0.08);
+        top: 30%;
+        right: 5%;
+      }
+      .fl-ring {
+        width: 200px;
+        height: 200px;
+        border: 1.5px solid rgba(125, 158, 129, 0.06);
+        top: 15%;
+        left: -60px;
+      }
+
+      /* ═══════════ HERO ═══════════ */
+      .hero-wrap {
+        position: relative;
+        overflow: hidden;
+        min-height: 100vh;
+      }
+      .hero-mesh {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        opacity: 0.6;
+      }
+      .hero-mesh canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding-top: 72px;
+        position: relative;
+        z-index: 2;
+      }
+      .hero-content {
+        max-width: 760px;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 18px 8px 12px;
+        border-radius: 50px;
+        background: rgba(125, 158, 129, 0.08);
+        border: 1px solid rgba(125, 158, 129, 0.12);
+        color: var(--accent-dark);
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 28px;
+        letter-spacing: 0.3px;
+      }
+      .hero-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: pulse 2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(0.8);
+        }
+      }
+      .hero-h {
+        font-family: var(--font-display);
+        font-size: clamp(3.2rem, 7vw, 5.5rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -3px;
+        margin-bottom: 28px;
+      }
+      .hero-h .w {
+        display: inline-block;
+        margin-right: 0.22em;
+      }
+      .hero-h .aw {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .hero-sub {
+        font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+        color: var(--text-light);
+        line-height: 1.75;
+        margin-bottom: 40px;
+        max-width: 500px;
+      }
+      .hero-btns {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      /* Avatar */
+      .avatar-lg {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: var(--font-display);
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 28px;
+      }
+      .avatar-sm {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 20px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 15px 30px;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        user-select: none;
+        letter-spacing: 0.3px;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(-100%);
+        transition: transform 0.4s;
+      }
+      .btn:hover::after {
+        transform: translateX(0);
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn-pri {
+        background: var(--text);
+        color: var(--bg);
+      }
+      .btn-pri:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.15);
+      }
+      .btn-sec {
+        background: transparent;
+        border: 1.5px solid rgba(0, 0, 0, 0.12);
+        color: var(--text);
+      }
+      .btn-sec:hover {
+        border-color: var(--text);
+        transform: translateY(-2px);
+      }
+      .btn-acc {
+        background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+        color: #fff;
+      }
+      .btn-acc:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(125, 158, 129, 0.3);
+      }
+
+      /* Hero stats */
+      .hero-stats {
+        display: flex;
+        gap: 48px;
+        margin-top: 64px;
+        padding-top: 40px;
+        border-top: 1px solid rgba(0, 0, 0, 0.06);
+      }
+      .h-stat-n {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -1px;
+        margin-bottom: 4px;
+      }
+      .h-stat-l {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        letter-spacing: 0.3px;
+      }
+
+      /* ═══════════ MARQUEE ═══════════ */
+      .marquee-wrap {
+        padding: 48px 0;
+        border-top: 1px solid rgba(0, 0, 0, 0.04);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        overflow: hidden;
+      }
+      .marquee-lbl {
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 28px;
+      }
+      .marquee-track {
+        display: flex;
+        gap: 64px;
+        animation: mq 30s linear infinite;
+        width: max-content;
+      }
+      .marquee-item {
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        white-space: nowrap;
+        opacity: 0.35;
+        transition: opacity 0.3s;
+      }
+      .marquee-item:hover {
+        opacity: 0.7;
+      }
+      @keyframes mq {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* ═══════════ CARDS ═══════════ */
+      .grid {
+        display: grid;
+        gap: 24px;
+        margin-top: 56px;
+      }
+      .g3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .g2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius);
+        padding: 36px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+      }
+      .card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+      }
+      .card:hover::before {
+        opacity: 1;
+      }
+
+      .card-num {
+        font-family: var(--font-display);
+        font-size: 4rem;
+        font-weight: 700;
+        line-height: 1;
+        color: rgba(125, 158, 129, 0.08);
+        position: absolute;
+        top: 20px;
+        right: 24px;
+        letter-spacing: -2px;
+      }
+      .card-ico {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 24px;
+        color: #fff;
+      }
+      .card-ico.grn {
+        background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      }
+      .card-ico.ter {
+        background: linear-gradient(
+          135deg,
+          var(--accent2),
+          var(--accent2-dark)
+        );
+      }
+      .card-ico.mix {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+      }
+      .card-t {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+        letter-spacing: -0.3px;
+      }
+      .card-d {
+        font-size: 0.92rem;
+        color: var(--text-light);
+        line-height: 1.7;
+      }
+      .card-tag {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 50px;
+        background: rgba(125, 158, 129, 0.08);
+        color: var(--accent-dark);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+
+      .card-img {
+        width: 100%;
+        height: 220px;
+        border-radius: var(--radius-sm);
+        margin-bottom: 24px;
+        overflow: hidden;
+        position: relative;
+      }
+      .card-img-ph {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+      .card-img-ph.i1 {
+        background: linear-gradient(135deg, #e8e0d4, #c8bfb0);
+      }
+      .card-img-ph.i2 {
+        background: linear-gradient(135deg, #d4ddd6, #b0bcb2);
+      }
+      .card-img-ph.i3 {
+        background: linear-gradient(135deg, #ddd4d0, #bcb0ac);
+      }
+      .card-img::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          135deg,
+          rgba(125, 158, 129, 0.15),
+          rgba(224, 122, 95, 0.1)
+        );
+        opacity: 0;
+        transition: opacity 0.4s;
+      }
+      .card:hover .card-img::after {
+        opacity: 1;
+      }
+
+      .card-code {
+        background: #1a1b2e;
+        color: #c8d0e0;
+        border-radius: var(--radius-sm);
+        padding: 18px;
+        font-family: "SF Mono", "Fira Code", "Courier New", monospace;
+        font-size: 0.78rem;
+        line-height: 1.7;
+        margin-top: 16px;
+        overflow-x: auto;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      .card-code .kw {
+        color: #c792ea;
+      }
+      .card-code .fn {
+        color: #82aaff;
+      }
+      .card-code .str {
+        color: #c3e88d;
+      }
+      .card-code .cm {
+        color: #546e7a;
+      }
+
+      .card-metric {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+      }
+      .cm-n {
+        font-family: var(--font-display);
+        font-size: 2.2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        letter-spacing: -1px;
+      }
+      .cm-l {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+      }
+
+      /* Asymmetric grid */
+      .grid-asym {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 24px;
+        margin-top: 56px;
+      }
+      .grid-asym .card:first-child {
+        grid-row: span 2;
+      }
+      .grid-asym .card:first-child .card-img {
+        height: 300px;
+      }
+
+      /* ═══════════ TESTIMONIALS ═══════════ */
+      .t-card {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius);
+        padding: 40px;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+      }
+      .t-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.06);
+      }
+      .t-qm {
+        font-family: Georgia, serif;
+        font-size: 5rem;
+        line-height: 1;
+        color: var(--accent);
+        opacity: 0.12;
+        position: absolute;
+        top: 16px;
+        left: 28px;
+      }
+      .t-stars {
+        display: flex;
+        gap: 3px;
+        margin-bottom: 20px;
+      }
+      .t-star {
+        width: 16px;
+        height: 16px;
+        color: var(--accent2);
+      }
+      .t-text {
+        font-size: 1.08rem;
+        line-height: 1.8;
+        margin-bottom: 28px;
+        position: relative;
+        z-index: 1;
+      }
+      .t-author {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .t-av {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.82rem;
+        color: #fff;
+      }
+      .t-name {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      .t-role {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* ═══════════ PRICING ═══════════ */
+      .pr-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+        margin-top: 56px;
+      }
+      .pr-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius);
+        padding: 40px;
+        text-align: center;
+        transition: all 0.4s;
+        position: relative;
+      }
+      .pr-card.feat {
+        border-color: var(--accent);
+        background: rgba(125, 158, 129, 0.04);
+      }
+      .pr-card.feat::before {
+        content: "Most Popular";
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 5px 18px;
+        border-radius: 50px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+      }
+      .pr-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-hover);
+      }
+      .pr-tier {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .pr-price {
+        font-family: var(--font-display);
+        font-size: 2.8rem;
+        font-weight: 700;
+        letter-spacing: -2px;
+        margin-bottom: 4px;
+      }
+      .pr-price span {
+        font-size: 1rem;
+        font-weight: 400;
+        color: var(--text-muted);
+        letter-spacing: 0;
+      }
+      .pr-desc {
+        font-size: 0.88rem;
+        color: var(--text-light);
+        margin-bottom: 28px;
+        line-height: 1.6;
+      }
+      .pr-feats {
+        list-style: none;
+        text-align: left;
+        margin-bottom: 32px;
+      }
+      .pr-feats li {
+        padding: 8px 0;
+        font-size: 0.88rem;
+        color: var(--text-light);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      }
+      .pr-feats li:last-child {
+        border-bottom: none;
+      }
+      .pr-chk {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(125, 158, 129, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: var(--accent);
+      }
+
+      /* ═══════════ CONTACT ═══════════ */
+      .cta-block {
+        background: var(--text);
+        color: var(--bg);
+        border-radius: var(--radius);
+        padding: 80px;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+        margin-top: 56px;
+      }
+      .cta-block::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse at top left,
+            rgba(125, 158, 129, 0.15),
+            transparent 50%
+          ),
+          radial-gradient(
+            ellipse at bottom right,
+            rgba(224, 122, 95, 0.1),
+            transparent 50%
+          );
+      }
+      .cta-block .sec-h {
+        color: var(--bg);
+        position: relative;
+      }
+      .cta-block .sec-p {
+        color: rgba(254, 252, 243, 0.6);
+        margin: 0 auto 36px;
+        position: relative;
+      }
+      .cta-form {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        flex-wrap: wrap;
+        max-width: 460px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .cta-input {
+        flex: 1;
+        min-width: 220px;
+        padding: 15px 22px;
+        border-radius: 50px;
+        border: 1.5px solid rgba(254, 252, 243, 0.15);
+        background: rgba(254, 252, 243, 0.08);
+        font-size: 0.92rem;
+        color: var(--bg);
+        outline: none;
+        transition: border-color 0.3s;
+      }
+      .cta-input::placeholder {
+        color: rgba(254, 252, 243, 0.35);
+      }
+      .cta-input:focus {
+        border-color: var(--accent);
+      }
+
+      /* ═══════════ FOOTER ═══════════ */
+      .footer {
+        padding: 40px 48px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+      }
+      .footer-links {
+        display: flex;
+        gap: 24px;
+      }
+      .footer-links a {
+        transition: color 0.3s;
+      }
+      .footer-links a:hover {
+        color: var(--text);
+      }
+
+      /* ═══════════ MOOD OVERRIDES ═══════════ */
+      .mood-bold .card::before {
+        opacity: 0.6;
+      }
+      .mood-bold .hero-h {
+        letter-spacing: -4px;
+      }
+
+      .mood-dark {
+        --bg: #0f0f0f;
+        --bg2: #181818;
+        --bg-alt: #141414;
+        --text: #eaeaea;
+        --text-light: #999;
+        --text-muted: #666;
+        --card-bg: rgba(30, 30, 30, 0.75);
+        --card-border: rgba(255, 255, 255, 0.06);
+        --glass: rgba(30, 30, 30, 0.5);
+        --glass-border: rgba(255, 255, 255, 0.08);
+      }
+      .mood-dark .nav {
+        background: rgba(15, 15, 15, 0.82);
+      }
+      .mood-dark body::after {
+        opacity: 0.04;
+      }
+      .mood-dark .cta-block {
+        background: #1a1a1a;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .mood-dark .cta-input {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: #eaeaea;
+      }
+      .mood-dark .btn-pri {
+        background: var(--accent);
+        color: #fff;
+      }
+      .mood-dark .nav-cta {
+        background: var(--accent);
+        color: #fff !important;
+      }
+      .mood-dark .qn-btn.pri {
+        background: var(--accent);
+        color: #fff;
+      }
+      .mood-dark .pr-card.feat::before {
+        background: var(--accent);
+      }
+
+      .mood-soft {
+        --radius: 28px;
+        --radius-sm: 16px;
+      }
+      .mood-soft .btn {
+        border-radius: 14px;
+      }
+      .mood-soft .quiz-opt {
+        border-radius: 18px;
+      }
+
+      .mood-minimal .card {
+        border: none;
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.03);
+      }
+      .mood-minimal .card::before {
+        display: none;
+      }
+      .mood-minimal .card:hover {
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+      }
+      .mood-minimal .hero-stats {
+        border-top: none;
+      }
+      .mood-minimal .t-qm {
+        display: none;
+      }
+
+      /* Layout overrides */
+      .layout-dynamic .grid.g3 .card:nth-child(2) {
+        transform: translateY(32px);
+      }
+      .layout-dynamic .grid.g3 .card:nth-child(2):hover {
+        transform: translateY(24px);
+      }
+      .layout-editorial .sec-h {
+        font-size: clamp(2.5rem, 5vw, 4rem);
+        max-width: 500px;
+      }
+      .layout-editorial .sec-p {
+        font-size: 1.1rem;
+      }
+      .layout-cinematic section {
+        padding: 180px 48px;
+      }
+
+      /* Tone overrides */
+      .tone-auth .sec-h {
+        letter-spacing: -2px;
+      }
+      .tone-edgy .hero-h {
+        text-transform: uppercase;
+        letter-spacing: -4px;
+      }
+
+      /* ═══════════ RESPONSIVE ═══════════ */
+      @media (max-width: 1024px) {
+        section {
+          padding: 100px 32px;
+        }
+        .g3 {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .pr-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .grid-asym {
+          grid-template-columns: 1fr;
+        }
+        .grid-asym .card:first-child {
+          grid-row: span 1;
+        }
+        .hero-stats {
+          gap: 32px;
+        }
+      }
+      @media (max-width: 768px) {
+        :root {
+          --gap: 80px;
+        }
+        section {
+          padding: 80px 20px;
+        }
+        .nav {
+          padding: 0 20px;
+          height: 60px;
+        }
+        .nav-links {
+          display: none;
+        }
+        .mob-tog {
+          display: flex;
+        }
+        .g3,
+        .g2 {
+          grid-template-columns: 1fr;
+        }
+        .pr-grid {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          min-height: auto;
+          padding-top: 100px;
+          padding-bottom: 60px;
+        }
+        .hero-h {
+          letter-spacing: -1.5px;
+        }
+        .hero-stats {
+          flex-direction: column;
+          gap: 20px;
+        }
+        .cta-block {
+          padding: 48px 24px;
+          border-radius: var(--radius-sm);
+        }
+        .cta-form {
+          flex-direction: column;
+        }
+        .cta-input {
+          min-width: auto;
+        }
+        .footer {
+          flex-direction: column;
+          gap: 16px;
+          text-align: center;
+        }
+        .marquee-item {
+          font-size: 1rem;
+        }
+        .layout-cinematic section {
+          padding: 100px 20px;
+        }
+        .layout-dynamic .grid.g3 .card:nth-child(2) {
+          transform: none;
+        }
+      }
+
+      /* ═══════════ TEMPLATE 1: BOLD EDITORIAL ═══════════ */
+      .tpl-ed {
+        --bg: #1a1a1a;
+        --bg2: #222;
+        --bg-alt: #1e1e1e;
+        --text: #fefcf3;
+        --text-light: #bbb;
+        --text-muted: #777;
+        --card-bg: rgba(40, 40, 40, 0.75);
+        --card-border: rgba(255, 255, 255, 0.06);
+        --glass: rgba(40, 40, 40, 0.5);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --radius: 8px;
+        --radius-sm: 4px;
+      }
+      .tpl-ed .nav {
+        background: rgba(26, 26, 26, 0.88);
+      }
+      .tpl-ed .cta-block {
+        background: #252525;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .tpl-ed .cta-input {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: #fefcf3;
+      }
+      .tpl-ed .btn-pri {
+        background: var(--accent2);
+        color: #fff;
+      }
+      .tpl-ed .nav-cta {
+        background: var(--accent2) !important;
+        color: #fff !important;
+      }
+      .tpl-ed .qn-btn.pri {
+        background: var(--accent2);
+        color: #fff;
+      }
+      .tpl-ed .pr-card.feat::before {
+        background: var(--accent2);
+      }
+      .tpl-ed body::after {
+        opacity: 0.04;
+      }
+
+      /* Horizontal scroll services */
+      .svc-scroll {
+        display: flex;
+        gap: 24px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 56px 0 20px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .svc-scroll::-webkit-scrollbar {
+        height: 4px;
+      }
+      .svc-scroll::-webkit-scrollbar-thumb {
+        background: var(--accent);
+        border-radius: 4px;
+      }
+      .svc-scroll .card {
+        min-width: 320px;
+        scroll-snap-align: start;
+        flex-shrink: 0;
+      }
+
+      /* Masonry project grid */
+      .masonry {
+        columns: 2;
+        column-gap: 24px;
+        margin-top: 56px;
+      }
+      .masonry .card {
+        break-inside: avoid;
+        margin-bottom: 24px;
+        display: inline-block;
+        width: 100%;
+      }
+      .masonry .card:first-child .card-img {
+        height: 320px;
+      }
+
+      /* Pull-quote testimonials */
+      .t-pullquote {
+        border-left: 4px solid var(--accent);
+        padding: 48px 0 48px 40px;
+        margin-bottom: 48px;
+        position: relative;
+      }
+      .t-pullquote .t-text {
+        font-family: var(--font-display);
+        font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+        line-height: 1.5;
+        font-style: normal;
+        margin-bottom: 20px;
+      }
+      .t-pullquote .t-author {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      /* Oversized bg numbers */
+      .ed-bg-num {
+        font-family: var(--font-display);
+        font-size: clamp(8rem, 15vw, 14rem);
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.02);
+        position: absolute;
+        right: -20px;
+        top: -40px;
+        line-height: 1;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      @media (max-width: 768px) {
+        .svc-scroll .card {
+          min-width: 280px;
+        }
+        .masonry {
+          columns: 1;
+        }
+        .t-pullquote {
+          padding: 32px 0 32px 24px;
+        }
+      }
+
+      /* ═══════════ TEMPLATE 2: SOFT MINIMALIST ═══════════ */
+      .tpl-soft {
+        --radius: 32px;
+        --radius-sm: 24px;
+      }
+      .tpl-soft .hero {
+        text-align: center;
+        align-items: center;
+      }
+      .tpl-soft .hero-content {
+        max-width: 680px;
+        text-align: center;
+        margin: 0 auto;
+      }
+      .tpl-soft .hero-h {
+        text-align: center;
+        font-family: var(--font-display);
+      }
+      .tpl-soft .hero-sub {
+        margin-left: auto;
+        margin-right: auto;
+        text-align: center;
+      }
+      .tpl-soft .hero-btns {
+        justify-content: center;
+      }
+      .tpl-soft .hero-badge {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .tpl-soft .hero-stats {
+        justify-content: center;
+      }
+      .tpl-soft .btn {
+        border-radius: 50px;
+      }
+
+      /* Circular service icons */
+      .svc-circles {
+        display: flex;
+        gap: 48px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 56px;
+      }
+      .svc-circle {
+        text-align: center;
+        max-width: 240px;
+        flex: 1;
+        min-width: 180px;
+      }
+      .svc-circle-ico {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 1.4rem;
+      }
+      .svc-circle-t {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .svc-circle-d {
+        font-size: 0.88rem;
+        color: var(--text-light);
+        line-height: 1.7;
+      }
+
+      /* Alternating project layout */
+      .proj-alt {
+        display: flex;
+        gap: 48px;
+        align-items: center;
+        margin-bottom: 64px;
+      }
+      .proj-alt:nth-child(even) {
+        flex-direction: row-reverse;
+      }
+      .proj-alt-img {
+        flex: 1;
+        border-radius: 32px;
+        overflow: hidden;
+        min-height: 280px;
+        position: relative;
+      }
+      .proj-alt-img .card-img-ph {
+        width: 100%;
+        height: 100%;
+        min-height: 280px;
+      }
+      .proj-alt-txt {
+        flex: 1;
+      }
+      .proj-alt-txt .card-t {
+        font-family: var(--font-display);
+        font-size: 1.4rem;
+        margin-bottom: 12px;
+      }
+      .proj-alt-txt .card-d {
+        margin-bottom: 16px;
+      }
+
+      /* Soft bg shapes */
+      .soft-shape {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(80px);
+        pointer-events: none;
+        z-index: 0;
+      }
+      .soft-shape-1 {
+        width: 500px;
+        height: 500px;
+        background: rgba(125, 158, 129, 0.1);
+        top: -150px;
+        right: -150px;
+      }
+      .soft-shape-2 {
+        width: 400px;
+        height: 400px;
+        background: rgba(224, 182, 193, 0.08);
+        bottom: -100px;
+        left: -100px;
+      }
+
+      /* Carousel */
+      .t-carousel-wrap {
+        position: relative;
+        overflow: hidden;
+        margin-top: 56px;
+      }
+      .t-carousel-track {
+        display: flex;
+        transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+      .t-carousel-slide {
+        min-width: 100%;
+        padding: 0 48px;
+        box-sizing: border-box;
+      }
+      .t-carousel-dots {
+        display: flex;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 24px;
+      }
+      .t-carousel-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(0, 0, 0, 0.12);
+        border: none;
+        padding: 0;
+        transition: all 0.3s;
+      }
+      .t-carousel-dot.active {
+        background: var(--accent);
+        width: 24px;
+        border-radius: 4px;
+      }
+
+      @media (max-width: 768px) {
+        .svc-circles {
+          gap: 32px;
+        }
+        .proj-alt,
+        .proj-alt:nth-child(even) {
+          flex-direction: column;
+        }
+        .proj-alt-img {
+          min-height: 200px;
+        }
+        .t-carousel-slide {
+          padding: 0 16px;
+        }
+      }
+
+      /* ═══════════ TEMPLATE 3: DEVELOPER DASHBOARD ═══════════ */
+      .tpl-dash {
+        --bg: #111827;
+        --bg2: #1a2234;
+        --bg-alt: #0f172a;
+        --text: #e2e8f0;
+        --text-light: #94a3b8;
+        --text-muted: #64748b;
+        --card-bg: rgba(30, 41, 59, 0.75);
+        --card-border: rgba(6, 182, 212, 0.12);
+        --glass: rgba(30, 41, 59, 0.5);
+        --glass-border: rgba(6, 182, 212, 0.08);
+        --radius: 6px;
+        --radius-sm: 4px;
+      }
+      .tpl-dash .nav {
+        background: rgba(17, 24, 39, 0.88);
+      }
+      .tpl-dash .cta-block {
+        background: #1e293b;
+        border: 1px solid rgba(6, 182, 212, 0.12);
+      }
+      .tpl-dash .cta-input {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(6, 182, 212, 0.15);
+        color: #e2e8f0;
+      }
+      .tpl-dash .btn-pri {
+        background: var(--accent);
+        color: #0f172a;
+      }
+      .tpl-dash .nav-cta {
+        background: var(--accent) !important;
+        color: #0f172a !important;
+      }
+      .tpl-dash .btn {
+        border-radius: 6px;
+      }
+      .tpl-dash .nav-cta {
+        border-radius: 6px;
+      }
+      .tpl-dash body::after {
+        opacity: 0.02;
+      }
+
+      /* Grid pattern overlay */
+      .dash-grid-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        background-image:
+          linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+        background-size: 60px 60px;
+      }
+
+      /* Typing effect */
+      .typing-line {
+        font-family: "JetBrains Mono", monospace;
+        font-size: clamp(1rem, 1.5vw, 1.15rem);
+        color: var(--accent);
+        margin-bottom: 24px;
+        min-height: 1.8em;
+      }
+      .typing-cursor {
+        display: inline-block;
+        width: 10px;
+        height: 1.2em;
+        background: var(--accent);
+        animation: blink 1s step-end infinite;
+        margin-left: 2px;
+        vertical-align: text-bottom;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* CLI service cards */
+      .cli-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 56px;
+      }
+      .cli-card {
+        font-family: "JetBrains Mono", monospace;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(6, 182, 212, 0.12);
+        border-radius: 4px;
+        padding: 24px;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+      }
+      .cli-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--accent);
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .cli-card:hover {
+        border-color: rgba(6, 182, 212, 0.3);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 32px rgba(6, 182, 212, 0.08);
+      }
+      .cli-card:hover::before {
+        opacity: 1;
+      }
+      .cli-prompt {
+        color: var(--accent);
+        font-size: 0.85rem;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .cli-prompt .dollar {
+        opacity: 0.5;
+      }
+      .cli-title {
+        color: #e2e8f0;
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 8px;
+        font-family: var(--font-display);
+      }
+      .cli-desc {
+        color: var(--text-light);
+        font-size: 0.82rem;
+        line-height: 1.6;
+        font-family: var(--font-body);
+      }
+
+      /* GitHub-style project cards */
+      .gh-card {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(6, 182, 212, 0.1);
+        border-radius: 4px;
+        padding: 28px;
+        transition: all 0.3s;
+      }
+      .gh-card:hover {
+        border-color: rgba(6, 182, 212, 0.25);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 32px rgba(6, 182, 212, 0.06);
+      }
+      .gh-card-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 12px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.8rem;
+        color: var(--accent);
+      }
+      .gh-lang {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-family: "JetBrains Mono", monospace;
+      }
+      .gh-lang-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+
+      /* Code-comment testimonials */
+      .t-code {
+        font-family: "JetBrains Mono", monospace;
+        padding: 28px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(6, 182, 212, 0.08);
+        border-radius: 4px;
+        transition: all 0.3s;
+        margin-bottom: 16px;
+      }
+      .t-code:hover {
+        border-color: rgba(6, 182, 212, 0.2);
+      }
+      .t-code-prefix {
+        color: var(--text-muted);
+        font-size: 0.82rem;
+      }
+      .t-code-text {
+        color: var(--accent);
+        font-size: 0.92rem;
+        line-height: 1.7;
+        margin: 8px 0;
+      }
+      .t-code-author {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+
+      /* Terminal contact */
+      .terminal-box {
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(6, 182, 212, 0.15);
+        border-radius: 4px;
+        padding: 40px;
+        font-family: "JetBrains Mono", monospace;
+        max-width: 600px;
+        margin: 56px auto 0;
+      }
+      .terminal-header {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 20px;
+      }
+      .terminal-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .terminal-line {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        margin-bottom: 12px;
+      }
+      .terminal-line .hl {
+        color: var(--accent);
+      }
+      .terminal-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .terminal-input {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: #e2e8f0;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.9rem;
+        outline: none;
+      }
+      .terminal-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 768px) {
+        .cli-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ═══════════ TEMPLATE 4: VIRTUAL ASSISTANT ═══════════ */
+      .tpl-va {
+        --bg: #fefcf3;
+        --bg2: #f5f0e6;
+        --bg-alt: #f8f4ec;
+        --text: #2a2a2a;
+        --text-light: #6e6e6e;
+        --text-muted: #a0a0a0;
+        --card-bg: rgba(255, 255, 255, 0.85);
+        --card-border: rgba(125, 158, 129, 0.12);
+        --glass: rgba(255, 255, 255, 0.5);
+        --glass-border: rgba(255, 255, 255, 0.6);
+        --radius: 20px;
+        --radius-sm: 14px;
+        --va-sage: var(--accent, #7d9e81);
+        --va-terra: var(--accent2, #e07a5f);
+      }
+      .tpl-va .nav {
+        background: rgba(254, 252, 243, 0.92);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+      }
+      .tpl-va .btn-pri {
+        background: var(--va-terra);
+        color: #fff;
+        border-radius: 50px;
+        padding: 14px 32px;
+        font-weight: 600;
+      }
+      .tpl-va .btn-pri:hover {
+        background: var(--accent2-dark, #c4613f);
+      }
+      .tpl-va .btn-sec {
+        border-radius: 50px;
+      }
+      .tpl-va .nav-cta {
+        background: var(--va-terra) !important;
+        color: #fff !important;
+        border-radius: 50px;
+        font-weight: 600;
+      }
+      .tpl-va .cta-block {
+        background: var(--bg2);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius);
+      }
+
+      /* Trust badge row */
+      .va-trust-row {
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 28px;
+      }
+      .va-trust-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 20px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text);
+      }
+      .va-trust-badge svg {
+        width: 16px;
+        height: 16px;
+        color: var(--va-sage);
+      }
+
+      /* Checkmark service list */
+      .va-svc-list {
+        max-width: 600px;
+        margin: 40px auto 0;
+        text-align: left;
+        list-style: none;
+      }
+      .va-svc-list li {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        font-size: 1.05rem;
+        transition: var(--transition);
+      }
+      .va-svc-list li:last-child {
+        border-bottom: none;
+      }
+      .va-svc-list li:hover {
+        padding-left: 8px;
+      }
+      .va-chk {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: rgba(125, 158, 129, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        color: var(--va-sage);
+        transition: var(--transition);
+      }
+      .va-svc-list li:hover .va-chk {
+        background: var(--va-sage);
+        color: #fff;
+      }
+      .va-svc-note {
+        text-align: center;
+        margin-top: 20px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        font-style: italic;
+      }
+
+      /* Process timeline */
+      .va-timeline {
+        display: flex;
+        gap: 0;
+        justify-content: center;
+        align-items: flex-start;
+        margin-top: 48px;
+        position: relative;
+      }
+      .va-step {
+        flex: 1;
+        max-width: 280px;
+        text-align: center;
+        position: relative;
+        padding: 0 20px;
+      }
+      .va-step-num {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--va-sage);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin: 0 auto 16px;
+        position: relative;
+        z-index: 2;
+      }
+      .va-step:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: 24px;
+        left: calc(50% + 24px);
+        width: calc(100% - 48px);
+        height: 2px;
+        background: rgba(125, 158, 129, 0.2);
+        z-index: 1;
+      }
+      .va-step h4 {
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        margin-bottom: 8px;
+      }
+      .va-step p {
+        font-size: 0.88rem;
+        color: var(--text-light);
+        line-height: 1.5;
+      }
+
+      /* Availability meter */
+      .va-availability {
+        max-width: 500px;
+        margin: 48px auto 0;
+        padding: 24px 32px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius);
+        text-align: center;
+      }
+      .va-avail-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+      }
+      .va-avail-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+      .va-avail-dot.green {
+        background: #4ade80;
+        box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
+      }
+      .va-avail-dot.red {
+        background: #f87171;
+        box-shadow: 0 0 8px rgba(248, 113, 113, 0.5);
+      }
+      @keyframes va-pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+      }
+      .va-avail-dot.pulse {
+        animation: va-pulse 2s ease-in-out infinite;
+      }
+
+      /* Tech stack badges */
+      .va-tech-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 40px;
+      }
+      .va-tech-badge {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 18px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: default;
+        transition: var(--transition);
+      }
+      .va-tech-badge:hover {
+        border-color: var(--va-sage);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      }
+      .va-tech-tip {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 50%;
+        transform: translateX(-50%) scale(0.9);
+        background: var(--text);
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.2s;
+      }
+      .va-tech-badge:hover .va-tech-tip {
+        opacity: 1;
+        transform: translateX(-50%) scale(1);
+      }
+
+      /* Hours-saved testimonials */
+      .va-test-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 24px;
+        margin-top: 48px;
+      }
+      .va-test-card {
+        padding: 28px;
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius);
+        transition: var(--transition);
+      }
+      .va-test-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-hover);
+      }
+      .va-test-saved {
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--va-sage);
+        margin-bottom: 12px;
+      }
+      .va-test-quote {
+        font-size: 0.95rem;
+        line-height: 1.7;
+        color: var(--text-light);
+        margin-bottom: 16px;
+      }
+      .va-test-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .va-test-av {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #fff;
+      }
+      .va-test-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      .va-test-role {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      /* FAQ accordion */
+      .va-faq {
+        max-width: 680px;
+        margin: 48px auto 0;
+      }
+      .va-faq-item {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+      }
+      .va-faq-q {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 0;
+        background: none;
+        border: none;
+        font-family: var(--font-display);
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: var(--text);
+        cursor: pointer;
+        text-align: left;
+        gap: 16px;
+      }
+      .va-faq-q:hover {
+        color: var(--va-sage);
+      }
+      .va-faq-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(125, 158, 129, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: transform 0.3s;
+        font-size: 0.9rem;
+        color: var(--va-sage);
+      }
+      .va-faq-item.open .va-faq-icon {
+        transform: rotate(45deg);
+      }
+      .va-faq-a {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.35s ease, padding 0.35s ease;
+        font-size: 0.92rem;
+        line-height: 1.7;
+        color: var(--text-light);
+      }
+      .va-faq-item.open .va-faq-a {
+        max-height: 200px;
+        padding-bottom: 20px;
+      }
+
+      /* VA final CTA */
+      .va-final-cta {
+        text-align: center;
+        padding: 80px 24px;
+        background: var(--bg2);
+        border-radius: var(--radius);
+        margin: 0 24px;
+      }
+      .va-final-cta h2 {
+        font-family: var(--font-display);
+        font-size: clamp(1.4rem, 3vw, 2rem);
+        margin-bottom: 12px;
+      }
+      .va-final-cta p {
+        color: var(--text-light);
+        margin-bottom: 28px;
+      }
+      .va-fine-print {
+        margin-top: 12px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      @media (max-width: 768px) {
+        .va-timeline {
+          flex-direction: column;
+          align-items: center;
+          gap: 32px;
+        }
+        .va-step:not(:last-child)::after {
+          display: none;
+        }
+        .va-trust-row {
+          flex-direction: column;
+          align-items: center;
+        }
+        .va-tech-grid {
+          gap: 8px;
+        }
+        .va-tech-badge {
+          font-size: 0.78rem;
+          padding: 8px 14px;
+        }
+        .va-availability {
+          margin-left: 16px;
+          margin-right: 16px;
+        }
+        .va-final-cta {
+          margin: 0 16px;
+          padding: 48px 20px;
+        }
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(32px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="scroll-progress" id="scrollProg"></div>
+    <div class="cur-ring" id="cRing"></div>
+    <div class="cur-dot" id="cDot"></div>
+
+    <!-- ═══════ QUESTIONNAIRE ═══════ -->
+    <div id="quiz">
+      <div class="quiz-mesh" id="qMesh"></div>
+      <div class="quiz-box">
+        <div class="quiz-logo">Vibe<span>.</span>Check Kits</div>
+        <div class="quiz-step" id="qStep">Question 1 of 11</div>
+        <div class="quiz-bar-track">
+          <div class="quiz-bar-fill" id="qBar" style="width: 9%"></div>
+        </div>
+        <div class="quiz-q" id="qQ"></div>
+        <div class="quiz-opts" id="qOpts"></div>
+        <div class="quiz-nav">
+          <button class="qn-btn sec" id="qBack" style="display: none">
+            Back
+          </button>
+          <button class="qn-btn pri" id="qNext" disabled>Continue</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ LOADER ═══════ -->
+    <div id="loader">
+      <div class="ld-text" id="ldText">Generating your portfolio...</div>
+      <div class="ld-track"><div class="ld-fill" id="ldBar"></div></div>
+      <div class="ld-step" id="ldStep">Analyzing preferences</div>
+    </div>
+
+    <!-- ═══════ PORTFOLIO ═══════ -->
+    <div id="portfolio"></div>
+
+    <script>
+      /* ═══════════════════════════════════════════
+   GRADIENT MESH (Canvas)
+   ═══════════════════════════════════════════ */
+      class Mesh {
+        constructor(el, c1, c2) {
+          this.c = document.createElement("canvas");
+          this.x = this.c.getContext("2d");
+          el.appendChild(this.c);
+          this.c1 = c1 || "125,158,129";
+          this.c2 = c2 || "224,122,95";
+          this.blobs = [
+            { x: 0.2, y: 0.3, r: 260, vx: 0.3, vy: 0.2 },
+            { x: 0.7, y: 0.6, r: 300, vx: -0.2, vy: 0.3 },
+            { x: 0.5, y: 0.8, r: 240, vx: 0.15, vy: -0.25 },
+          ];
+          this.resize();
+          window.addEventListener("resize", () => this.resize());
+          this.run();
+        }
+        resize() {
+          this.w = this.c.width = this.c.parentElement.offsetWidth;
+          this.h = this.c.height = this.c.parentElement.offsetHeight;
+        }
+        run() {
+          this.x.clearRect(0, 0, this.w, this.h);
+          this.blobs.forEach((b) => {
+            b.x += b.vx * 0.001;
+            b.y += b.vy * 0.001;
+            if (b.x < 0 || b.x > 1) b.vx *= -1;
+            if (b.y < 0 || b.y > 1) b.vy *= -1;
+            const g = this.x.createRadialGradient(
+              b.x * this.w,
+              b.y * this.h,
+              0,
+              b.x * this.w,
+              b.y * this.h,
+              b.r * (this.w / 1e3),
+            );
+            g.addColorStop(0, `rgba(${this.c1},.12)`);
+            g.addColorStop(0.5, `rgba(${this.c2},.06)`);
+            g.addColorStop(1, "transparent");
+            this.x.fillStyle = g;
+            this.x.fillRect(0, 0, this.w, this.h);
+          });
+          requestAnimationFrame(() => this.run());
+        }
+      }
+      new Mesh(document.getElementById("qMesh"));
+
+      /* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+   ═══════════════════════════════════════════ */
+      const cRing = document.getElementById("cRing"),
+        cDot = document.getElementById("cDot");
+      let mx = 0,
+        my = 0,
+        rx = 0,
+        ry = 0,
+        dx = 0,
+        dy = 0;
+
+      document.addEventListener("mousemove", (e) => {
+        mx = e.clientX;
+        my = e.clientY;
+        cRing.classList.add("vis");
+        cDot.classList.add("vis");
+      });
+
+      (function cLoop() {
+        rx += (mx - rx) * 0.12;
+        ry += (my - ry) * 0.12;
+        dx += (mx - dx) * 0.35;
+        dy += (my - dy) * 0.35;
+        cRing.style.left = rx + "px";
+        cRing.style.top = ry + "px";
+        cDot.style.left = dx + "px";
+        cDot.style.top = dy + "px";
+        requestAnimationFrame(cLoop);
+      })();
+
+      function bindHovers() {
+        document
+          .querySelectorAll("a,button,.card,.quiz-opt,.t-card,.pr-card,input")
+          .forEach((el) => {
+            el.addEventListener("mouseenter", () => {
+              cRing.classList.add("hov");
+              cDot.classList.add("hov");
+            });
+            el.addEventListener("mouseleave", () => {
+              cRing.classList.remove("hov");
+              cDot.classList.remove("hov");
+            });
+          });
+      }
+      bindHovers();
+
+      document.addEventListener("click", (e) => {
+        const r = document.createElement("div");
+        r.className = "cur-ripple";
+        r.style.left = e.clientX + "px";
+        r.style.top = e.clientY + "px";
+        document.body.appendChild(r);
+        gsap.to(r, {
+          scale: 4,
+          opacity: 0,
+          duration: 0.5,
+          ease: "power2.out",
+          onComplete: () => r.remove(),
+        });
+      });
+
+      function bindMagnets() {
+        document.querySelectorAll(".btn,.nav-cta,.qn-btn").forEach((b) => {
+          b.addEventListener("mousemove", (e) => {
+            const r = b.getBoundingClientRect(),
+              ox = e.clientX - r.left - r.width / 2,
+              oy = e.clientY - r.top - r.height / 2;
+            gsap.to(b, {
+              x: ox * 0.15,
+              y: oy * 0.15,
+              duration: 0.3,
+              ease: "power2.out",
+            });
+          });
+          b.addEventListener("mouseleave", () =>
+            gsap.to(b, {
+              x: 0,
+              y: 0,
+              duration: 0.4,
+              ease: "elastic.out(1,.4)",
+            }),
+          );
+        });
+      }
+      bindMagnets();
+
+      /* ═══════════════════════════════════════════
+   QUESTIONNAIRE ENGINE (11 questions)
+   ═══════════════════════════════════════════ */
+      const Qs = [
+        {
+          q: "What type of freelancer are you?",
+          opts: ["Developer", "Designer", "Copywriter", "Consultant", "Other"],
+        },
+        {
+          q: "What's your primary goal for this portfolio?",
+          opts: [
+            "Get more leads",
+            "Showcase case studies",
+            "Land a full-time role",
+            "Sell a product",
+          ],
+        },
+        {
+          q: "Pick a design template:",
+          opts: ["Bold Editorial", "Soft Minimalist", "Developer Dashboard", "Virtual Assistant"],
+        },
+        {
+          q: "Pick a visual mood:",
+          opts: [
+            "Minimal & clean",
+            "Bold & colorful",
+            "Dark & edgy",
+            "Soft & organic",
+          ],
+        },
+        {
+          q: "Do you already have past client results?",
+          opts: [
+            "Yes, with numbers",
+            "Yes, but only testimonials",
+            "No, I'm just starting",
+          ],
+        },
+        {
+          q: "Which feature matters most to you?",
+          opts: [
+            "Speed (ultra-fast load)",
+            "Animation & flair",
+            "SEO",
+            "Easy editing",
+          ],
+        },
+        {
+          q: "What best describes your brand tone?",
+          opts: [
+            "Authoritative & polished",
+            "Friendly & approachable",
+            "Edgy & unconventional",
+            "Warm & storytelling",
+          ],
+        },
+        {
+          q: "How content-heavy is your portfolio?",
+          opts: [
+            "Minimal — let visuals speak",
+            "Balanced — some text, some visuals",
+            "Content-rich — long case studies",
+          ],
+        },
+        {
+          q: "Pick a layout energy:",
+          opts: [
+            "Calm & structured",
+            "Dynamic & asymmetric",
+            "Magazine-style editorial",
+            "Single-scroll cinematic",
+          ],
+        },
+        {
+          q: "Pick a signature accent colour:",
+          type: "swatch",
+          opts: ["Sage", "Terracotta", "Ocean", "Lavender", "Charcoal", "Gold"],
+          hex: [
+            "#7d9e81",
+            "#e07a5f",
+            "#5b8fa8",
+            "#9b8ec4",
+            "#4a4a4a",
+            "#c9a84c",
+          ],
+        },
+        {
+          q: "Do you want a photo/avatar on the hero?",
+          opts: ["Yes, prominently", "Small & subtle", "No, text only"],
+        },
+        { q: "What is your company or brand name?", type: "text" },
+      ];
+
+      let cQ = 0;
+      const ans = [];
+      const qQ = document.getElementById("qQ"),
+        qO = document.getElementById("qOpts"),
+        qN = document.getElementById("qNext"),
+        qB = document.getElementById("qBack"),
+        qBar = document.getElementById("qBar"),
+        qSt = document.getElementById("qStep");
+
+      function renderQ() {
+        const q = Qs[cQ];
+        qSt.textContent = `Question ${cQ + 1} of ${Qs.length}`;
+        qBar.style.width = ((cQ + 1) / Qs.length) * 100 + "%";
+        qQ.textContent = q.q;
+        qO.innerHTML = "";
+        qO.className = "quiz-opts" + (q.type === "swatch" ? " swatches" : "");
+
+        if (q.type === "text") {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "quiz-input";
+          inp.placeholder = "e.g. Acme Studio";
+          inp.maxLength = 40;
+          if (ans[cQ]) inp.value = ans[cQ];
+          inp.addEventListener("input", () => {
+            ans[cQ] = inp.value.trim();
+            qN.disabled = !ans[cQ];
+          });
+          qO.appendChild(inp);
+          setTimeout(() => inp.focus(), 100);
+        } else if (q.type === "swatch") {
+          q.opts.forEach((o, i) => {
+            const b = document.createElement("button");
+            b.className = "quiz-opt swatch" + (ans[cQ] === i ? " sel" : "");
+            b.innerHTML = `<div class="swatch-dot" style="background:${q.hex[i]}"></div><div class="swatch-lbl">${o}</div>`;
+            b.addEventListener("click", () => pick(i));
+            qO.appendChild(b);
+          });
+        } else {
+          q.opts.forEach((o, i) => {
+            const b = document.createElement("button");
+            b.className = "quiz-opt" + (ans[cQ] === i ? " sel" : "");
+            b.innerHTML = `<span class="quiz-key">${String.fromCharCode(65 + i)}</span>${o}`;
+            b.addEventListener("click", () => pick(i));
+            qO.appendChild(b);
+          });
+        }
+
+        qB.style.display = cQ > 0 ? "inline-flex" : "none";
+        qN.textContent =
+          cQ === Qs.length - 1 ? "Generate Portfolio" : "Continue";
+
+        if (q.type === "text") qN.disabled = !ans[cQ];
+        else qN.disabled = ans[cQ] === undefined;
+
+        gsap.fromTo(
+          qQ,
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" },
+        );
+        if (qO.children.length)
+          gsap.fromTo(
+            qO.children,
+            { opacity: 0, y: 10 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.3,
+              stagger: 0.04,
+              ease: "power2.out",
+              delay: 0.08,
+            },
+          );
+        bindHovers();
+      }
+
+      function pick(i) {
+        ans[cQ] = i;
+        qO.querySelectorAll(".quiz-opt").forEach((b) =>
+          b.classList.remove("sel"),
+        );
+        qO.children[i].classList.add("sel");
+        qN.disabled = false;
+      }
+
+      qN.addEventListener("click", () => {
+        const q = Qs[cQ];
+        if (q.type === "text") {
+          if (!ans[cQ]) return;
+        } else {
+          if (ans[cQ] === undefined) return;
+        }
+        if (cQ < Qs.length - 1) {
+          cQ++;
+          renderQ();
+        } else runLoader();
+      });
+      qB.addEventListener("click", () => {
+        if (cQ > 0) {
+          cQ--;
+          renderQ();
+        }
+      });
+      renderQ();
+
+      /* ═══════════════════════════════════════════
+   CINEMATIC LOADER
+   ═══════════════════════════════════════════ */
+      function runLoader() {
+        const quiz = document.getElementById("quiz");
+        quiz.style.opacity = "0";
+        quiz.style.transition = "opacity .5s";
+
+        const loader = document.getElementById("loader"),
+          bar = document.getElementById("ldBar"),
+          txt = document.getElementById("ldText"),
+          step = document.getElementById("ldStep");
+
+        const steps = [
+          {
+            t: "Analyzing your preferences\u2026",
+            s: "Reading responses",
+            p: 15,
+          },
+          {
+            t: "Selecting layout engine\u2026",
+            s: "Matching layout energy",
+            p: 30,
+          },
+          {
+            t: "Applying visual mood\u2026",
+            s: "Generating colour system",
+            p: 50,
+          },
+          {
+            t: "Building sections\u2026",
+            s: "Creating tailored content",
+            p: 70,
+          },
+          {
+            t: "Polishing animations\u2026",
+            s: "Adding finishing touches",
+            p: 90,
+          },
+          { t: "Your portfolio is ready.", s: "Launching", p: 100 },
+        ];
+
+        setTimeout(() => {
+          quiz.style.display = "none";
+          loader.classList.add("on");
+          let i = 0;
+          (function next() {
+            if (i >= steps.length) {
+              setTimeout(() => {
+                loader.style.opacity = "0";
+                loader.style.transition = "opacity .6s";
+                setTimeout(() => {
+                  loader.style.display = "none";
+                  generate();
+                }, 600);
+              }, 400);
+              return;
+            }
+            txt.textContent = steps[i].t;
+            step.textContent = steps[i].s;
+            bar.style.width = steps[i].p + "%";
+            gsap.fromTo(
+              txt,
+              { opacity: 0, y: 6 },
+              { opacity: 1, y: 0, duration: 0.3 },
+            );
+            i++;
+            setTimeout(next, 600);
+          })();
+        }, 500);
+      }
+
+      /* ═══════════════════════════════════════════
+   PORTFOLIO GENERATOR
+   ═══════════════════════════════════════════ */
+      /* ═══ COLOUR HELPERS ═══ */
+      function hexRGB(h) {
+        h = h.replace("#", "");
+        return (
+          parseInt(h.substring(0, 2), 16) +
+          "," +
+          parseInt(h.substring(2, 4), 16) +
+          "," +
+          parseInt(h.substring(4, 6), 16)
+        );
+      }
+
+      function darkenHex(h, a) {
+        h = h.replace("#", "");
+        const r = Math.max(0, parseInt(h.substring(0, 2), 16) - a),
+          g = Math.max(0, parseInt(h.substring(2, 4), 16) - a),
+          b = Math.max(0, parseInt(h.substring(4, 6), 16) - a);
+        return (
+          "#" +
+          r.toString(16).padStart(2, "0") +
+          g.toString(16).padStart(2, "0") +
+          b.toString(16).padStart(2, "0")
+        );
+      }
+
+      function computeComplement(hex) {
+        hex = hex.replace("#", "");
+        let r = parseInt(hex.substring(0, 2), 16) / 255,
+          g = parseInt(hex.substring(2, 4), 16) / 255,
+          b = parseInt(hex.substring(4, 6), 16) / 255;
+        const mx = Math.max(r, g, b),
+          mn = Math.min(r, g, b);
+        let h,
+          s,
+          l = (mx + mn) / 2;
+        if (mx === mn) {
+          h = s = 0;
+        } else {
+          const d = mx - mn;
+          s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+          if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+          else if (mx === g) h = ((b - r) / d + 2) / 6;
+          else h = ((r - g) / d + 4) / 6;
+        }
+        h = (h + 0.42) % 1; // rotate hue ~150 degrees
+        s = Math.min(1, s * 1.1); // slightly boost saturation
+        function h2r(p, q, t) {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 0.5) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        }
+        let rr, gg, bb;
+        if (s === 0) {
+          rr = gg = bb = l;
+        } else {
+          const q = l < 0.5 ? l * (1 + s) : l + s - l * s,
+            p = 2 * l - q;
+          rr = h2r(p, q, h + 1 / 3);
+          gg = h2r(p, q, h);
+          bb = h2r(p, q, h - 1 / 3);
+        }
+        return (
+          "#" +
+          Math.round(rr * 255)
+            .toString(16)
+            .padStart(2, "0") +
+          Math.round(gg * 255)
+            .toString(16)
+            .padStart(2, "0") +
+          Math.round(bb * 255)
+            .toString(16)
+            .padStart(2, "0")
+        );
+      }
+
+      function injectColorOverrides(r1, r2) {
+        let el = document.getElementById("dynClr");
+        if (el) el.remove();
+        el = document.createElement("style");
+        el.id = "dynClr";
+        el.textContent = `
+    .fl-1{background:radial-gradient(circle,rgba(${r1},.09) 0%,transparent 70%)!important}
+    .fl-2{background:radial-gradient(circle,rgba(${r2},.07) 0%,transparent 70%)!important}
+    .fl-5{border-color:rgba(${r1},.08)!important}
+    .fl-ring{border-color:rgba(${r1},.06)!important}
+    .cur-ring.hov{background:rgba(${r2},.12)!important;border-color:var(--accent2)!important;box-shadow:0 0 30px rgba(${r2},.25)!important}
+    .cur-ripple{background:radial-gradient(circle,rgba(${r2},.3) 0%,transparent 70%)!important}
+    .hero-badge{background:rgba(${r1},.08)!important;border-color:rgba(${r1},.12)!important}
+    .card-tag{background:rgba(${r1},.08)!important;color:var(--accent-dark)!important}
+    .card{border-color:rgba(${r1},.14)!important}
+    .t-card{border-color:rgba(${r1},.12)!important}
+    .pr-card{border-color:rgba(${r1},.14)!important}
+    .pr-card.feat{background:rgba(${r1},.04)!important;border-color:var(--accent)!important}
+    .cta-block::before{background:radial-gradient(ellipse at top left,rgba(${r1},.15),transparent 50%),radial-gradient(ellipse at bottom right,rgba(${r2},.1),transparent 50%)!important}
+    .card-ico.grn{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important}
+    .card-ico.mix{background:linear-gradient(135deg,var(--accent),var(--accent2))!important}
+    .card-ico.ter{background:linear-gradient(135deg,var(--accent2),var(--accent2-dark))!important}
+    .quiz-opt.sel{background:rgba(${r1},.08)!important;border-color:var(--accent)!important}
+    .quiz-opt.sel .quiz-key{background:var(--accent)!important}
+    .quiz-opt:hover .quiz-key{background:var(--accent)!important}
+    .quiz-opt:hover{border-color:var(--accent)!important}
+    .nav-cta{background:var(--text)!important}
+    .scroll-progress{background:linear-gradient(90deg,var(--accent),var(--accent2))!important}
+    .marquee-wrap{border-color:rgba(${r1},.06)!important}
+    .hero-dot{background:var(--accent)!important}
+    .card-num{color:rgba(${r1},.08)!important}
+    .sec-label{color:var(--accent)!important}
+    .sec-label::before{background:var(--accent)!important}
+    .hero-badge{color:var(--accent-dark)!important}
+    .card::before{background:linear-gradient(90deg,var(--accent),var(--accent2))!important}
+    .cm-n{background:linear-gradient(135deg,var(--accent),var(--accent2))!important;-webkit-background-clip:text!important;background-clip:text!important}
+    .hero-h .aw{background:linear-gradient(135deg,var(--accent),var(--accent2))!important;-webkit-background-clip:text!important;background-clip:text!important}
+    .btn-acc{background:linear-gradient(135deg,var(--accent),var(--accent-dark))!important}
+    .pr-card.feat::before{background:var(--accent)!important}
+    .t-qm{color:var(--accent)!important}
+  `;
+        document.head.appendChild(el);
+      }
+
+      function generate() {
+        const A = {};
+        A.type = Qs[0].opts[ans[0]];
+        A.goal = Qs[1].opts[ans[1]];
+        A.tpl = Qs[2].opts[ans[2]];
+        A.mood = Qs[3].opts[ans[3]];
+        A.results = Qs[4].opts[ans[4]];
+        A.feature = Qs[5].opts[ans[5]];
+        A.tone = Qs[6].opts[ans[6]];
+        A.density = Qs[7].opts[ans[7]];
+        A.layout = Qs[8].opts[ans[8]];
+        A.color = Qs[9].hex[ans[9]];
+        A.colorName = Qs[9].opts[ans[9]];
+        A.photo = Qs[10].opts[ans[10]];
+        A.brand = ans[11] || "Vibe Kits";
+
+        // Load template-specific fonts
+        if (A.tpl === "Soft Minimalist") {
+          const lk = document.createElement("link");
+          lk.rel = "stylesheet";
+          lk.href =
+            "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&display=swap";
+          if (!document.querySelector('link[href*="Cormorant"]'))
+            document.head.appendChild(lk);
+        } else if (A.tpl === "Developer Dashboard") {
+          const lk = document.createElement("link");
+          lk.rel = "stylesheet";
+          lk.href =
+            "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap";
+          if (!document.querySelector('link[href*="JetBrains"]'))
+            document.head.appendChild(lk);
+        } else if (A.tpl === "Virtual Assistant") {
+          const lk = document.createElement("link");
+          lk.rel = "stylesheet";
+          lk.href =
+            "https://fonts.googleapis.com/css2?family=Work+Sans:wght@400;500;600;700&display=swap";
+          if (!document.querySelector('link[href*="Work+Sans"]'))
+            document.head.appendChild(lk);
+        }
+
+        // Apply classes
+        let cls = [];
+        // Template class
+        if (A.tpl === "Bold Editorial") cls.push("tpl-ed");
+        else if (A.tpl === "Soft Minimalist") cls.push("tpl-soft");
+        else if (A.tpl === "Developer Dashboard") cls.push("tpl-dash");
+        else if (A.tpl === "Virtual Assistant") cls.push("tpl-va");
+        if (A.mood === "Minimal & clean") cls.push("mood-minimal");
+        if (A.mood === "Bold & colorful") cls.push("mood-bold");
+        if (A.mood === "Dark & edgy") cls.push("mood-dark");
+        if (A.mood === "Soft & organic") cls.push("mood-soft");
+        if (A.layout === "Dynamic & asymmetric") cls.push("layout-dynamic");
+        if (A.layout === "Magazine-style editorial")
+          cls.push("layout-editorial");
+        if (A.layout === "Single-scroll cinematic")
+          cls.push("layout-cinematic");
+        if (A.tone === "Authoritative & polished") cls.push("tone-auth");
+        if (A.tone === "Edgy & unconventional") cls.push("tone-edgy");
+        document.body.className = cls.join(" ");
+
+        // Custom accent + computed complementary accent2
+        const accent2 = computeComplement(A.color);
+        document.documentElement.style.setProperty("--accent", A.color);
+        document.documentElement.style.setProperty(
+          "--accent-dark",
+          darkenHex(A.color, 25),
+        );
+        document.documentElement.style.setProperty("--accent2", accent2);
+        document.documentElement.style.setProperty(
+          "--accent2-dark",
+          darkenHex(accent2, 25),
+        );
+
+        // Store RGB strings for mesh canvas
+        window._mc1 = hexRGB(A.color);
+        window._mc2 = hexRGB(accent2);
+
+        // Inject dynamic style overrides for all hardcoded rgba values
+        injectColorOverrides(window._mc1, window._mc2);
+
+        // Override font-display for template-specific typefaces
+        if (A.tpl === "Soft Minimalist")
+          document.documentElement.style.setProperty(
+            "--font-display",
+            "'Cormorant Garamond',Georgia,serif",
+          );
+        else if (A.tpl === "Developer Dashboard")
+          document.documentElement.style.setProperty(
+            "--font-display",
+            "'JetBrains Mono',monospace",
+          );
+        else if (A.tpl === "Virtual Assistant")
+          document.documentElement.style.setProperty(
+            "--font-display",
+            "'Work Sans','Inter',sans-serif",
+          );
+        else
+          document.documentElement.style.setProperty(
+            "--font-display",
+            "'Space Grotesk','Inter',sans-serif",
+          );
+
+        const C = buildContent(A);
+        const port = document.getElementById("portfolio");
+
+        // Pick the right HTML builder for the chosen template
+        if (A.tpl === "Bold Editorial") port.innerHTML = buildHTML_ed(C, A);
+        else if (A.tpl === "Soft Minimalist")
+          port.innerHTML = buildHTML_soft(C, A);
+        else if (A.tpl === "Developer Dashboard")
+          port.innerHTML = buildHTML_dash(C, A);
+        else if (A.tpl === "Virtual Assistant")
+          port.innerHTML = buildHTML_va(C, A);
+        else port.innerHTML = buildHTML(C, A);
+
+        port.classList.add("show");
+
+        setTimeout(() => {
+          initAnim(A);
+          bindHovers();
+          bindMagnets();
+          try {
+            lucide.createIcons();
+          } catch (e) {}
+          // Template-specific post-init
+          if (A.tpl === "Developer Dashboard") initTypingEffect(A);
+          if (A.tpl === "Soft Minimalist") initCarousel();
+          if (A.tpl === "Virtual Assistant") initAvailability();
+        }, 100);
+      }
+
+      /* ═══════════════════════════════════════════
+   CONTENT BUILDER
+   ═══════════════════════════════════════════ */
+      function buildContent(A) {
+        const c = {};
+
+        // Hero
+        const hm = {
+          Developer: {
+            t: "I Build Digital Products That Scale",
+            b: "Full-stack developer specialising in performant web apps, clean architecture, and developer experience.",
+          },
+          Designer: {
+            t: "Designing Interfaces People Love",
+            b: "Product designer creating intuitive, beautiful experiences that drive engagement and outcomes.",
+          },
+          Copywriter: {
+            t: "Words That Move People To Act",
+            b: "Conversion copywriter helping brands sharpen their message and turn readers into revenue.",
+          },
+          Consultant: {
+            t: "Strategic Growth For Modern Companies",
+            b: "Growth consultant helping businesses identify leverage points and scale with clarity.",
+          },
+          Other: {
+            t: "Creative Solutions, Real Results",
+            b: "Freelance professional delivering thoughtful work that makes a measurable difference.",
+          },
+        };
+
+        if (A.tone === "Edgy & unconventional") {
+          const em = {
+            Developer: "Code. Ship. Scale.",
+            Designer: "Design That Hits Different.",
+            Copywriter: "Kill Weak Copy.",
+            Consultant: "No Fluff. Just Growth.",
+            Other: "Work That Speaks Loud.",
+          };
+          c.heroT = em[A.type] || em.Other;
+        } else if (A.tone === "Warm & storytelling") {
+          const wm = {
+            Developer: "Let's Build Something People Remember",
+            Designer: "Every Pixel Tells a Story",
+            Copywriter: "The Right Words Change Everything",
+            Consultant: "Let's Figure Out What's Next — Together",
+            Other: "Good Work Starts With a Good Conversation",
+          };
+          c.heroT = wm[A.type] || wm.Other;
+        } else {
+          c.heroT = (hm[A.type] || hm.Other).t;
+        }
+        c.heroB = (hm[A.type] || hm.Other).b;
+
+        const words = c.heroT.split(" ");
+        c.accentIdx = Math.min(2, words.length - 1);
+
+        const cm = {
+          "Get more leads": { p: "Start a Project", s: "View Work" },
+          "Showcase case studies": { p: "See Case Studies", s: "About Me" },
+          "Land a full-time role": { p: "Download Resume", s: "View Projects" },
+          "Sell a product": { p: "Browse Products", s: "Learn More" },
+        };
+        c.ctaP = (cm[A.goal] || { p: "Get in Touch" }).p;
+        c.ctaS = (cm[A.goal] || { s: "View Work" }).s;
+
+        const lm = {
+          Developer: "Available for Projects",
+          Designer: "Open for Freelance",
+          Copywriter: "Taking New Clients",
+          Consultant: "Booking Q3 Clients",
+          Other: "Available for Hire",
+        };
+        c.badge = lm[A.type] || "Available for Hire";
+
+        c.hasN = A.results === "Yes, with numbers";
+        c.stats = c.hasN ? statsFor(A.type) : null;
+        c.services = servicesFor(A.type);
+        c.projects = projectsFor(A.type, A.results);
+        c.testimonials = testimonialsFor(A.type, A.results);
+        c.marquee = marqueeFor(A.type);
+        c.pricing = pricingFor(A.type);
+
+        c.svcLabel = A.type === "Consultant" ? "EXPERTISE" : "SERVICES";
+        c.projLabel =
+          A.goal === "Showcase case studies" ? "CASE STUDIES" : "FEATURED WORK";
+        c.priceH =
+          A.goal === "Sell a product"
+            ? "Simple, Transparent Pricing"
+            : "Let's Work Together";
+        c.priceCTA =
+          A.goal === "Sell a product"
+            ? "View All Packages"
+            : "Get a Free Quote";
+        c.showPrCards =
+          A.goal === "Sell a product" || A.goal === "Get more leads";
+        c.contactH =
+          A.tone === "Warm & storytelling"
+            ? "Let's start a conversation."
+            : "Ready to get started?";
+        c.contactP =
+          A.goal === "Land a full-time role"
+            ? "I'm exploring full-time opportunities. Let's connect."
+            : "Drop your email and I'll respond within 24 hours.";
+        c.isMin = A.density.startsWith("Minimal");
+        c.brand = A.brand;
+        return c;
+      }
+
+      function statsFor(t) {
+        const m = {
+          Developer: [
+            { n: "50+", l: "Projects Shipped" },
+            { n: "12", l: "Years Experience" },
+            { n: "99%", l: "Client Satisfaction" },
+          ],
+          Designer: [
+            { n: "80+", l: "Projects Designed" },
+            { n: "30+", l: "Happy Clients" },
+            { n: "4.9", l: "Avg. Rating" },
+          ],
+          Copywriter: [
+            { n: "200+", l: "Pages Written" },
+            { n: "2x", l: "Avg. Conversion Lift" },
+            { n: "40+", l: "Brands Helped" },
+          ],
+          Consultant: [
+            { n: "$12M+", l: "Revenue Influenced" },
+            { n: "35+", l: "Companies Advised" },
+            { n: "8", l: "Years Consulting" },
+          ],
+          Other: [
+            { n: "60+", l: "Projects Completed" },
+            { n: "25+", l: "Clients Served" },
+            { n: "5", l: "Years Experience" },
+          ],
+        };
+        return m[t] || m.Other;
+      }
+
+      function servicesFor(t) {
+        const m = {
+          Developer: [
+            {
+              ico: "code-2",
+              clr: "grn",
+              t: "Web Development",
+              d: "Modern, performant web apps built with React, Next.js, and TypeScript. Clean architecture and DX focus.",
+            },
+            {
+              ico: "database",
+              clr: "ter",
+              t: "API & Backend",
+              d: "Scalable REST and GraphQL APIs with Node.js, PostgreSQL, and Redis. Designed for throughput and reliability.",
+            },
+            {
+              ico: "smartphone",
+              clr: "mix",
+              t: "Mobile & PWA",
+              d: "Cross-platform mobile experiences with React Native. Offline-first, push notifications, native feel.",
+            },
+          ],
+          Designer: [
+            {
+              ico: "palette",
+              clr: "grn",
+              t: "UI Design",
+              d: "Pixel-perfect interfaces in Figma. Design systems, component libraries, and production-ready specs.",
+            },
+            {
+              ico: "layout",
+              clr: "ter",
+              t: "UX Research",
+              d: "User interviews, journey mapping, and usability testing to validate ideas before engineering commits.",
+            },
+            {
+              ico: "pen-tool",
+              clr: "mix",
+              t: "Brand Identity",
+              d: "Logos, colour systems, typography, and brand guidelines that create instant recognition.",
+            },
+          ],
+          Copywriter: [
+            {
+              ico: "file-text",
+              clr: "grn",
+              t: "Website Copy",
+              d: "Conversion-focused web copy that tells your story clearly and moves visitors toward action.",
+            },
+            {
+              ico: "mail",
+              clr: "ter",
+              t: "Email Sequences",
+              d: "Automated nurture funnels, launch sequences, and retention emails that drive measurable LTV.",
+            },
+            {
+              ico: "megaphone",
+              clr: "mix",
+              t: "Content Strategy",
+              d: "Full editorial calendars aligned with SEO, brand voice, and business objectives.",
+            },
+          ],
+          Consultant: [
+            {
+              ico: "trending-up",
+              clr: "grn",
+              t: "Growth Strategy",
+              d: "Data-driven playbooks to identify growth levers, reduce churn, and accelerate revenue.",
+            },
+            {
+              ico: "users",
+              clr: "ter",
+              t: "Team Optimization",
+              d: "Process audits, org design, and tooling recommendations to multiply team output.",
+            },
+            {
+              ico: "target",
+              clr: "mix",
+              t: "Go-To-Market",
+              d: "Positioning, launch plans, and channel strategies for new products entering competitive markets.",
+            },
+          ],
+          Other: [
+            {
+              ico: "star",
+              clr: "grn",
+              t: "Core Service",
+              d: "Your primary offering. Replace this text with what you do best.",
+            },
+            {
+              ico: "zap",
+              clr: "ter",
+              t: "Secondary Service",
+              d: "Another key skill. Describe the value and outcomes clients can expect.",
+            },
+            {
+              ico: "gift",
+              clr: "mix",
+              t: "Bonus Offering",
+              d: "An additional service or package. Highlight what makes it unique.",
+            },
+          ],
+        };
+        return m[t] || m.Other;
+      }
+
+      function projectsFor(t, res) {
+        const n = res === "Yes, with numbers";
+        const m = {
+          Developer: [
+            {
+              t: "SaaS Dashboard Rebuild",
+              d: "Rebuilt a legacy analytics platform with React and D3.js. Reduced initial load by 60%.",
+              tags: ["React", "TypeScript", "D3.js"],
+              img: "i1",
+              met: n ? { n: "60%", l: "faster load" } : null,
+              code: true,
+            },
+            {
+              t: "E-Commerce API",
+              d: "Scalable REST API handling 10k+ req/min with Node.js, PostgreSQL, and Redis caching.",
+              tags: ["Node.js", "PostgreSQL", "Redis"],
+              img: "i2",
+              met: n ? { n: "10k+", l: "req/min" } : null,
+              code: true,
+            },
+            {
+              t: "Mobile Fitness App",
+              d: "Cross-platform fitness tracker with real-time sync, offline mode, and push notifications.",
+              tags: ["React Native", "Firebase"],
+              img: "i3",
+              met: n ? { n: "25k", l: "active users" } : null,
+            },
+          ],
+          Designer: [
+            {
+              t: "FinTech App Redesign",
+              d: "Complete UX overhaul for a banking app. New design system, streamlined onboarding.",
+              tags: ["UI/UX", "Figma", "Proto"],
+              img: "i1",
+              met: n ? { n: "+40%", l: "satisfaction" } : null,
+            },
+            {
+              t: "Brand Identity — Luma",
+              d: "Full brand system for a wellness startup: logo, typography, colour palette, and guidelines.",
+              tags: ["Brand", "Identity"],
+              img: "i2",
+              met: null,
+            },
+            {
+              t: "E-Commerce UX Audit",
+              d: "Heuristic evaluation and checkout redesign that reduced cart abandonment by 22%.",
+              tags: ["UX Research", "Wireframes"],
+              img: "i3",
+              met: n ? { n: "-22%", l: "abandonment" } : null,
+            },
+          ],
+          Copywriter: [
+            {
+              t: "SaaS Landing Page Rewrite",
+              d: "Rewrote the entire landing page for a B2B SaaS. Trial signups doubled in month one.",
+              tags: ["Landing Page", "B2B", "CRO"],
+              img: "i1",
+              met: n ? { n: "2x", l: "signups" } : null,
+              ba: {
+                b: "We offer solutions for businesses.",
+                a: "Stop losing $10k/mo to manual processes. Automate in 5 minutes.",
+              },
+            },
+            {
+              t: "Email Nurture Sequence",
+              d: "7-part onboarding sequence for an online course. 34% open rate, 12% CTR.",
+              tags: ["Email", "Automation"],
+              img: "i2",
+              met: n ? { n: "34%", l: "open rate" } : null,
+            },
+            {
+              t: "Brand Voice Guide",
+              d: "Comprehensive voice and messaging framework for a DTC brand scaling to new markets.",
+              tags: ["Brand Voice", "Messaging"],
+              img: "i3",
+              met: null,
+            },
+          ],
+          Consultant: [
+            {
+              t: "Market Entry Strategy",
+              d: "GTM strategy for a fintech entering the EU. First-year revenue exceeded $2.4M.",
+              tags: ["Strategy", "Fintech", "GTM"],
+              img: "i1",
+              met: n ? { n: "$2.4M", l: "year-1 revenue" } : null,
+            },
+            {
+              t: "Operations Overhaul",
+              d: "Streamlined workflows for a 50-person agency, saving 120+ hours monthly.",
+              tags: ["Operations", "Process"],
+              img: "i2",
+              met: n ? { n: "120+", l: "hrs saved/mo" } : null,
+            },
+            {
+              t: "Growth Audit & Roadmap",
+              d: "Identified 3 key growth levers and delivered a 12-month execution roadmap.",
+              tags: ["Growth", "Audit"],
+              img: "i3",
+              met: null,
+            },
+          ],
+        };
+        return m[t] || m.Consultant;
+      }
+
+      function testimonialsFor(t, res) {
+        if (res === "No, I'm just starting")
+          return [
+            {
+              t: "Add your first testimonial here once you complete a project. Social proof is your strongest conversion tool.",
+              n: "Future Client",
+              r: "Your ideal customer",
+              av: "FC",
+              c: "var(--accent)",
+            },
+            {
+              t: "Ready for a quote from a colleague, manager, or collaborator. Don't leave this empty.",
+              n: "Your Network",
+              r: "Colleague or mentor",
+              av: "YN",
+              c: "var(--accent2)",
+            },
+          ];
+        const m = {
+          Developer: [
+            {
+              t: "Delivered a production-ready API in half the expected time. Clean code, great communication, zero bugs in QA.",
+              n: "Sarah Chen",
+              r: "CTO, StreamFlow",
+              av: "SC",
+              c: "var(--accent)",
+            },
+            {
+              t: "Our site went from 4s load to under 1s. Performance gains directly improved our conversion rate.",
+              n: "Marcus Rivera",
+              r: "Head of Product, Bolt",
+              av: "MR",
+              c: "var(--accent2)",
+            },
+            {
+              t: "Rare combination of deep technical skill and genuine product sense. Would hire again without hesitation.",
+              n: "Emily Park",
+              r: "Founder, Pixel & Co",
+              av: "EP",
+              c: "var(--accent)",
+            },
+          ],
+          Designer: [
+            {
+              t: "Transformed our product experience. Users love the new interface and our NPS jumped 30 points.",
+              n: "James Okoro",
+              r: "Product Lead, Lumina",
+              av: "JO",
+              c: "var(--accent)",
+            },
+            {
+              t: "Incredible eye for detail. The brand system they created is something our entire team uses daily.",
+              n: "Lisa Nguyen",
+              r: "Marketing Dir, Bloom",
+              av: "LN",
+              c: "var(--accent2)",
+            },
+            {
+              t: "Genuinely user-first thinking. Our redesign reduced support tickets by 45%.",
+              n: "Daniel Frost",
+              r: "CEO, Helios",
+              av: "DF",
+              c: "var(--accent)",
+            },
+          ],
+          Copywriter: [
+            {
+              t: "The landing page rewrite doubled trial signups in month one. ROI was immediate and sustained.",
+              n: "Rachel Kim",
+              r: "Growth Lead, NovaCRM",
+              av: "RK",
+              c: "var(--accent)",
+            },
+            {
+              t: "Finally, copy that sounds like our brand but converts. Email open rates are at an all-time high.",
+              n: "Tom Bradley",
+              r: "Founder, Atlas Digital",
+              av: "TB",
+              c: "var(--accent2)",
+            },
+            {
+              t: "Strategic, creative, and fast. They didn't just write words — they understood our entire business.",
+              n: "Aisha Patel",
+              r: "CMO, Greenline",
+              av: "AP",
+              c: "var(--accent)",
+            },
+          ],
+          Consultant: [
+            {
+              t: "Strategic recommendations saved us 6 months of guesswork. Clear thinking, real impact.",
+              n: "David Wu",
+              r: "COO, ScaleUp Labs",
+              av: "DW",
+              c: "var(--accent)",
+            },
+            {
+              t: "Identified bottlenecks we'd ignored for years. Revenue grew 35% within two quarters.",
+              n: "Karen Mitchell",
+              r: "VP Ops, Forge.io",
+              av: "KM",
+              c: "var(--accent2)",
+            },
+            {
+              t: "Thoughtful, analytical approach that gave us real clarity on positioning and go-to-market.",
+              n: "Oscar Reyes",
+              r: "CEO, BrightPath",
+              av: "OR",
+              c: "var(--accent)",
+            },
+          ],
+        };
+        return m[t] || m.Consultant;
+      }
+
+      function marqueeFor(t) {
+        const m = {
+          Developer: [
+            "React",
+            "TypeScript",
+            "Node.js",
+            "PostgreSQL",
+            "Next.js",
+            "GraphQL",
+            "Redis",
+            "AWS",
+            "Docker",
+            "Figma",
+          ],
+          Designer: [
+            "Figma",
+            "Sketch",
+            "Adobe CC",
+            "Prototyping",
+            "Design Systems",
+            "User Research",
+            "Wireframing",
+            "Motion",
+            "Framer",
+            "Webflow",
+          ],
+          Copywriter: [
+            "Landing Pages",
+            "Email Funnels",
+            "SEO Content",
+            "Brand Voice",
+            "Ad Copy",
+            "UX Writing",
+            "Thought Leadership",
+            "Case Studies",
+            "Sales Pages",
+            "Newsletters",
+          ],
+          Consultant: [
+            "Growth Strategy",
+            "Market Analysis",
+            "Due Diligence",
+            "OKR Frameworks",
+            "Team Scaling",
+            "P&L Optimization",
+            "Product-Market Fit",
+            "Competitive Intel",
+            "Board Decks",
+            "Org Design",
+          ],
+          Other: [
+            "Strategy",
+            "Execution",
+            "Communication",
+            "Problem-Solving",
+            "Research",
+            "Collaboration",
+            "Planning",
+            "Analysis",
+            "Creativity",
+            "Leadership",
+          ],
+        };
+        return m[t] || m.Other;
+      }
+
+      function pricingFor(t) {
+        const m = {
+          Developer: [
+            {
+              tier: "Starter",
+              price: "$2,500",
+              per: "/project",
+              d: "Single-page site or landing page.",
+              feats: [
+                "Single page / landing page",
+                "Mobile responsive",
+                "Basic SEO setup",
+                "1 round of revisions",
+                "2-week delivery",
+              ],
+            },
+            {
+              tier: "Professional",
+              price: "$8,000",
+              per: "/project",
+              d: "Full web app with backend and CMS.",
+              feats: [
+                "Multi-page app",
+                "CMS integration",
+                "API development",
+                "Performance optimization",
+                "Dedicated support",
+              ],
+              feat: true,
+            },
+            {
+              tier: "Enterprise",
+              price: "Custom",
+              per: "",
+              d: "Complex systems, long-term partnership.",
+              feats: [
+                "Custom architecture",
+                "Team integration",
+                "CI/CD pipeline",
+                "Ongoing maintenance",
+                "Priority SLA",
+              ],
+            },
+          ],
+          Designer: [
+            {
+              tier: "Brand Sprint",
+              price: "$3,000",
+              per: "",
+              d: "Logo, palette, and basic guidelines.",
+              feats: [
+                "Logo design (3 concepts)",
+                "Colour palette",
+                "Typography selection",
+                "Basic brand guide",
+                "1-week delivery",
+              ],
+            },
+            {
+              tier: "Product Design",
+              price: "$7,500",
+              per: "/project",
+              d: "Full UI/UX for a digital product.",
+              feats: [
+                "User research & personas",
+                "Wireframes & flows",
+                "High-fidelity UI",
+                "Interactive prototype",
+                "Design system",
+              ],
+              feat: true,
+            },
+            {
+              tier: "Retainer",
+              price: "$4,000",
+              per: "/month",
+              d: "Ongoing design support.",
+              feats: [
+                "40 hours / month",
+                "Unlimited requests",
+                "Figma file access",
+                "Weekly syncs",
+                "Priority turnaround",
+              ],
+            },
+          ],
+          Copywriter: [
+            {
+              tier: "Single Page",
+              price: "$1,500",
+              per: "",
+              d: "One landing or sales page.",
+              feats: [
+                "Research & brief",
+                "Full page copy",
+                "SEO meta tags",
+                "2 revisions",
+                "5-day delivery",
+              ],
+            },
+            {
+              tier: "Full Funnel",
+              price: "$5,000",
+              per: "",
+              d: "Landing page + emails + ads.",
+              feats: [
+                "Landing page copy",
+                "5-7 email sequence",
+                "Ad copy (2 platforms)",
+                "CTA optimization",
+                "Conversion strategy",
+              ],
+              feat: true,
+            },
+            {
+              tier: "Retainer",
+              price: "$3,000",
+              per: "/month",
+              d: "Ongoing copy support.",
+              feats: [
+                "30 hours / month",
+                "Blog posts & emails",
+                "A/B test variants",
+                "Monthly strategy call",
+                "Style guide updates",
+              ],
+            },
+          ],
+          Consultant: [
+            {
+              tier: "Advisory Call",
+              price: "$500",
+              per: "/session",
+              d: "Focused 90-min strategy session.",
+              feats: [
+                "90-minute deep-dive",
+                "Pre-session brief",
+                "Recorded session",
+                "Action items doc",
+                "1 follow-up email",
+              ],
+            },
+            {
+              tier: "Engagement",
+              price: "$12,000",
+              per: "/month",
+              d: "Embedded strategic partner.",
+              feats: [
+                "Full audit & roadmap",
+                "Weekly sessions",
+                "Stakeholder alignment",
+                "KPI dashboards",
+                "Slack access",
+              ],
+              feat: true,
+            },
+            {
+              tier: "Workshop",
+              price: "$8,000",
+              per: "",
+              d: "Full-day leadership workshop.",
+              feats: [
+                "Custom curriculum",
+                "Pre-workshop interviews",
+                "Full-day facilitation",
+                "Playbook deliverable",
+                "2-week follow-up",
+              ],
+            },
+          ],
+        };
+        return m[t] || m.Consultant;
+      }
+
+      /* ═══════════════════════════════════════════
+   HTML BUILDER
+   ═══════════════════════════════════════════ */
+      function buildHTML(c, A) {
+        const isDev = A.type === "Developer",
+          isCopy = A.type === "Copywriter";
+        const asym = A.layout === "Dynamic & asymmetric";
+
+        const words = c.heroT.split(" ");
+        const heroH = words
+          .map((w, i) =>
+            i === c.accentIdx
+              ? `<span class="w aw">${w}</span>`
+              : `<span class="w">${w}</span>`,
+          )
+          .join("");
+
+        let photoHTML = "";
+        if (A.photo === "Yes, prominently")
+          photoHTML = `<div class="avatar-lg reveal">${c.brand.substring(0, 2).toUpperCase()}</div>`;
+        else if (A.photo === "Small & subtle")
+          photoHTML = `<div class="avatar-sm reveal">${c.brand.substring(0, 2).toUpperCase()}</div>`;
+
+        let statsHTML = "";
+        if (c.stats)
+          statsHTML = `<div class="hero-stats reveal">${c.stats.map((s) => `<div><div class="h-stat-n"><span class="ctr" data-t="${s.n}">${s.n}</span></div><div class="h-stat-l">${s.l}</div></div>`).join("")}</div>`;
+
+        const mq = [...c.marquee, ...c.marquee]
+          .map((m) => `<span class="marquee-item">${m}</span>`)
+          .join("");
+
+        const svcs = c.services
+          .map(
+            (s, i) => `
+    <div class="card reveal">
+      <div class="card-num">0${i + 1}</div>
+      <div class="card-ico ${s.clr}"><i data-lucide="${s.ico}"></i></div>
+      <h3 class="card-t">${s.t}</h3>
+      <p class="card-d">${s.d}</p>
+    </div>`,
+          )
+          .join("");
+
+        const projGrid = asym
+          ? "grid-asym"
+          : `grid g${c.projects.length > 2 ? 3 : 2}`;
+        const projs = c.projects
+          .map(
+            (p, i) => `
+    <div class="card reveal">
+      <div class="card-img"><div class="card-img-ph ${p.img}"><i data-lucide="image" style="width:32px;height:32px;opacity:.25"></i></div></div>
+      <h3 class="card-t">${p.t}</h3>
+      <p class="card-d">${p.d}</p>
+      ${p.met ? `<div class="card-metric"><span class="cm-n">${p.met.n}</span><span class="cm-l">${p.met.l}</span></div>` : ""}
+      ${p.code && isDev ? `<div class="card-code"><span class="cm">// clean, typed, tested</span><br><span class="kw">export async function</span> <span class="fn">fetchData</span>(id: <span class="fn">string</span>) {<br>&nbsp;&nbsp;<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">api</span>.<span class="fn">get</span>(<span class="str">\`/v1/\${id}\`</span>);<br>&nbsp;&nbsp;<span class="kw">return</span> res.data;<br>}</div>` : ""}
+      ${p.ba && isCopy ? `<div style="margin-top:16px;padding:16px;background:rgba(125,158,129,.05);border-radius:var(--radius-sm);font-size:.85rem;line-height:1.7"><div style="margin-bottom:8px"><strong style="color:var(--accent2)">Before:</strong> <span style="color:var(--text-muted);text-decoration:line-through">${p.ba.b}</span></div><div><strong style="color:var(--accent)">After:</strong> ${p.ba.a}</div></div>` : ""}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:16px">${p.tags.map((t) => `<span class="card-tag">${t}</span>`).join("")}</div>
+    </div>`,
+          )
+          .join("");
+
+        const tests = c.testimonials
+          .map(
+            (t) => `
+    <div class="t-card reveal">
+      <div class="t-qm">\u201C</div>
+      <div class="t-stars">${[...Array(5)].map(() => '<svg class="t-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>').join("")}</div>
+      <p class="t-text">${t.t}</p>
+      <div class="t-author"><div class="t-av" style="background:${t.c}">${t.av}</div><div><div class="t-name">${t.n}</div><div class="t-role">${t.r}</div></div></div>
+    </div>`,
+          )
+          .join("");
+
+        let priceSection = "";
+        if (c.showPrCards) {
+          const pCards = c.pricing
+            .map(
+              (p) => `
+      <div class="pr-card ${p.feat ? "feat" : ""} reveal">
+        <div class="pr-tier">${p.tier}</div>
+        <div class="pr-price">${p.price}<span>${p.per}</span></div>
+        <p class="pr-desc">${p.d}</p>
+        <ul class="pr-feats">${p.feats.map((f) => `<li><span class="pr-chk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>${f}</li>`).join("")}</ul>
+        <a href="#contact" class="btn ${p.feat ? "btn-acc" : "btn-sec"}" style="width:100%;justify-content:center">${p.feat ? "Get Started" : "Learn More"}</a>
+      </div>`,
+            )
+            .join("");
+          priceSection = `<div class="sec-wrap sec-alt"><section id="pricing">
+      <div class="sec-label reveal">PRICING</div>
+      <h2 class="sec-h reveal">${c.priceH}</h2>
+      <p class="sec-p reveal">Transparent packages designed to match where you are and where you're headed.</p>
+      <div class="pr-grid">${pCards}</div>
+    </section></div>`;
+        } else {
+          priceSection = `<div class="sec-wrap sec-alt"><section id="pricing">
+      <div class="sec-label reveal">PRICING</div>
+      <h2 class="sec-h reveal">${c.priceH}</h2>
+      <p class="sec-p reveal">Every project starts with a conversation. I'll put together a tailored proposal based on your goals.</p>
+      <div style="margin-top:40px" class="reveal"><a href="#contact" class="btn btn-pri">${c.priceCTA}</a></div>
+    </section></div>`;
+        }
+
+        // Brand initial for logo styling
+        const brandParts = c.brand.split(" ");
+        const logoHTML =
+          brandParts.length > 1
+            ? brandParts[0] +
+              '<span class="dot">.</span>' +
+              brandParts.slice(1).join(" ")
+            : c.brand.substring(0, c.brand.length - 1) +
+              '<span class="dot">' +
+              c.brand.slice(-1) +
+              "</span>";
+
+        return `
+  <nav class="nav" id="mainNav">
+    <div class="nav-logo">${logoHTML}</div>
+    <div class="nav-links">
+      <a href="#services">${c.svcLabel.charAt(0) + c.svcLabel.slice(1).toLowerCase()}</a>
+      <a href="#work">${c.projLabel.charAt(0) + c.projLabel.slice(1).toLowerCase()}</a>
+      <a href="#testimonials">Testimonials</a>
+      ${c.showPrCards ? '<a href="#pricing">Pricing</a>' : ""}
+      <a href="#contact" class="nav-cta">Get in Touch</a>
+    </div>
+    <button class="mob-tog" id="mobTog"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="hero-wrap">
+    <div class="hero-mesh" id="heroMesh"></div>
+    <div class="fl fl-1"></div><div class="fl fl-2"></div>
+    <div class="fl fl-3" data-parallax="0.3"></div>
+    <div class="fl fl-4" data-parallax="0.5"></div>
+    <div class="fl fl-5" data-parallax="0.15"></div>
+    <div class="fl fl-ring" data-parallax="0.08"></div>
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        ${photoHTML}
+        <div class="hero-badge reveal"><span class="hero-dot"></span>${c.badge}</div>
+        <h1 class="hero-h" id="heroH">${heroH}</h1>
+        <p class="hero-sub reveal" id="heroSub">${c.heroB}</p>
+        <div class="hero-btns reveal">
+          <a href="#contact" class="btn btn-pri"><span>${c.ctaP}</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="#work" class="btn btn-sec">${c.ctaS}</a>
+        </div>
+        ${statsHTML}
+      </div>
+    </section>
+  </div>
+
+  ${!c.isMin ? `<div class="marquee-wrap"><div class="marquee-lbl">Tools & Technologies</div><div class="marquee-track">${mq}</div></div>` : ""}
+
+  <div class="sec-wrap"><section id="services">
+    <div class="sec-label reveal">${c.svcLabel}</div>
+    <h2 class="sec-h reveal">What I Bring to the Table</h2>
+    <p class="sec-p reveal">Focused expertise built through years of solving real problems for ambitious teams and founders.</p>
+    <div class="grid g3">${svcs}</div>
+  </section></div>
+
+  <div class="sec-divider"><svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="var(--bg-alt)"><path d="M0,80 C360,20 1080,20 1440,80 L1440,80 L0,80 Z"></path></svg></div>
+
+  <div class="sec-wrap sec-alt"><section id="work">
+    <div class="sec-label reveal">${c.projLabel}</div>
+    <h2 class="sec-h reveal">${c.projLabel === "CASE STUDIES" ? "Results That Speak for Themselves" : "Selected Projects"}</h2>
+    <p class="sec-p reveal">Each project chosen for the challenge it presented and the outcome it delivered.</p>
+    <div class="${projGrid}">${projs}</div>
+  </section></div>
+
+  <div class="sec-divider" style="transform:scaleY(-1)"><svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="var(--bg-alt)"><path d="M0,80 C360,20 1080,20 1440,80 L1440,80 L0,80 Z"></path></svg></div>
+
+  <div class="sec-wrap">
+    <div class="fl fl-1" style="top:auto;bottom:-100px;right:auto;left:-100px"></div>
+    <div class="fl fl-4" data-parallax="0.4" style="top:30%;right:8%"></div>
+    <section id="testimonials">
+      <div class="sec-label reveal">TESTIMONIALS</div>
+      <h2 class="sec-h reveal">Kind Words</h2>
+      <p class="sec-p reveal">What clients and collaborators say about working together.</p>
+      <div class="grid g${c.testimonials.length > 2 ? 3 : 2}" style="margin-top:56px">${tests}</div>
+    </section>
+  </div>
+
+  ${priceSection}
+
+  <div class="sec-wrap"><section id="contact">
+    <div class="cta-block reveal">
+      <h2 class="sec-h" style="text-align:center">${c.contactH}</h2>
+      <p class="sec-p" style="text-align:center">${c.contactP}</p>
+      <div class="cta-form">
+        <input type="email" class="cta-input" placeholder="your@email.com"/>
+        <button class="btn btn-acc">Send</button>
+      </div>
+    </div>
+  </section></div>
+
+  <footer class="footer">
+    <p>&copy; ${new Date().getFullYear()} ${c.brand}. All rights reserved.</p>
+    <div class="footer-links"><a href="#">Twitter</a><a href="#">LinkedIn</a><a href="#">GitHub</a></div>
+  </footer>`;
+      }
+
+      /* ═══════════════════════════════════════════
+   TEMPLATE 2: SOFT MINIMALIST BUILDER
+   ═══════════════════════════════════════════ */
+      function buildHTML_soft(c, A) {
+        const isDev = A.type === "Developer",
+          isCopy = A.type === "Copywriter";
+
+        const words = c.heroT.split(" ");
+        const heroH = words
+          .map((w, i) =>
+            i === c.accentIdx
+              ? `<span class="w aw">${w}</span>`
+              : `<span class="w">${w}</span>`,
+          )
+          .join("");
+
+        let photoHTML = "";
+        if (A.photo === "Yes, prominently")
+          photoHTML = `<div class="avatar-lg reveal" style="margin:0 auto 28px">${c.brand.substring(0, 2).toUpperCase()}</div>`;
+        else if (A.photo === "Small & subtle")
+          photoHTML = `<div class="avatar-sm reveal" style="margin:0 auto 20px">${c.brand.substring(0, 2).toUpperCase()}</div>`;
+
+        let statsHTML = "";
+        if (c.stats)
+          statsHTML = `<div class="hero-stats reveal" style="justify-content:center">${c.stats.map((s) => `<div><div class="h-stat-n"><span class="ctr" data-t="${s.n}">${s.n}</span></div><div class="h-stat-l">${s.l}</div></div>`).join("")}</div>`;
+
+        // Circular service icons
+        const svcs = c.services
+          .map(
+            (s) => `
+    <div class="svc-circle reveal">
+      <div class="svc-circle-ico ${s.clr}"><i data-lucide="${s.ico}"></i></div>
+      <div class="svc-circle-t">${s.t}</div>
+      <div class="svc-circle-d">${s.d}</div>
+    </div>`,
+          )
+          .join("");
+
+        // Alternating image/text projects
+        const projs = c.projects
+          .map(
+            (p, i) => `
+    <div class="proj-alt reveal">
+      <div class="proj-alt-img">
+        <div class="card-img-ph ${p.img}" style="display:flex;align-items:center;justify-content:center;min-height:280px;border-radius:32px"><i data-lucide="image" style="width:40px;height:40px;opacity:.2"></i></div>
+      </div>
+      <div class="proj-alt-txt">
+        <div class="card-t">${p.t}</div>
+        <div class="card-d" style="color:var(--text-light);line-height:1.8;margin-bottom:16px">${p.d}</div>
+        ${p.met ? `<div style="font-family:var(--font-display);font-size:2rem;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:12px">${p.met.n} <span style="font-size:.85rem;-webkit-text-fill-color:var(--text-muted)">${p.met.l}</span></div>` : ""}
+        ${p.code && isDev ? `<div class="card-code" style="margin-bottom:16px"><span class="cm">// clean, typed, tested</span><br><span class="kw">export async function</span> <span class="fn">fetchData</span>(id: <span class="fn">string</span>) {<br>&nbsp;&nbsp;<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">api</span>.<span class="fn">get</span>(<span class="str">\`/v1/\${id}\`</span>);<br>&nbsp;&nbsp;<span class="kw">return</span> res.data;<br>}</div>` : ""}
+        ${p.ba && isCopy ? `<div style="margin-bottom:16px;padding:16px;background:rgba(125,158,129,.05);border-radius:24px;font-size:.85rem;line-height:1.7"><div style="margin-bottom:8px"><strong style="color:var(--accent2)">Before:</strong> <span style="color:var(--text-muted);text-decoration:line-through">${p.ba.b}</span></div><div><strong style="color:var(--accent)">After:</strong> ${p.ba.a}</div></div>` : ""}
+        <div style="display:flex;gap:6px;flex-wrap:wrap">${p.tags.map((t) => `<span class="card-tag" style="border-radius:50px">${t}</span>`).join("")}</div>
+      </div>
+    </div>`,
+          )
+          .join("");
+
+        // Carousel testimonials
+        const slides = c.testimonials
+          .map(
+            (t) => `
+    <div class="t-carousel-slide">
+      <div class="t-card" style="max-width:600px;margin:0 auto;text-align:center;border-radius:32px">
+        <div class="t-stars" style="justify-content:center">${[...Array(5)].map(() => '<svg class="t-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>').join("")}</div>
+        <p class="t-text" style="font-size:1.15rem;line-height:1.8;margin:20px 0">${t.t}</p>
+        <div class="t-author" style="justify-content:center"><div class="t-av" style="background:${t.c}">${t.av}</div><div><div class="t-name">${t.n}</div><div class="t-role">${t.r}</div></div></div>
+      </div>
+    </div>`,
+          )
+          .join("");
+        const carouselDots = c.testimonials
+          .map(
+            (_, i) =>
+              `<button class="t-carousel-dot${i === 0 ? " active" : ""}"></button>`,
+          )
+          .join("");
+
+        let priceSection = "";
+        if (c.showPrCards) {
+          const pCards = c.pricing
+            .map(
+              (p) => `
+      <div class="pr-card ${p.feat ? "feat" : ""} reveal" style="border-radius:32px">
+        <div class="pr-tier">${p.tier}</div>
+        <div class="pr-price">${p.price}<span>${p.per}</span></div>
+        <p class="pr-desc">${p.d}</p>
+        <ul class="pr-feats">${p.feats.map((f) => `<li><span class="pr-chk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>${f}</li>`).join("")}</ul>
+        <a href="#contact" class="btn ${p.feat ? "btn-acc" : "btn-sec"}" style="width:100%;justify-content:center;border-radius:50px">${p.feat ? "Get Started" : "Learn More"}</a>
+      </div>`,
+            )
+            .join("");
+          priceSection = `<div class="sec-wrap sec-alt"><section id="pricing">
+      <div class="sec-label reveal" style="justify-content:center">PRICING</div>
+      <h2 class="sec-h reveal" style="text-align:center">${c.priceH}</h2>
+      <p class="sec-p reveal" style="text-align:center;margin:0 auto 40px">Transparent packages designed to match where you are.</p>
+      <div class="pr-grid">${pCards}</div>
+    </section></div>`;
+        } else {
+          priceSection = `<div class="sec-wrap sec-alt"><section id="pricing" style="text-align:center">
+      <div class="sec-label reveal" style="justify-content:center">PRICING</div>
+      <h2 class="sec-h reveal" style="text-align:center">${c.priceH}</h2>
+      <p class="sec-p reveal" style="text-align:center;margin:0 auto">Every project starts with a conversation.</p>
+      <div style="margin-top:40px" class="reveal"><a href="#contact" class="btn btn-pri" style="border-radius:50px">${c.priceCTA}</a></div>
+    </section></div>`;
+        }
+
+        const brandParts = c.brand.split(" ");
+        const logoHTML =
+          brandParts.length > 1
+            ? brandParts[0] +
+              '<span class="dot">.</span>' +
+              brandParts.slice(1).join(" ")
+            : c.brand.substring(0, c.brand.length - 1) +
+              '<span class="dot">' +
+              c.brand.slice(-1) +
+              "</span>";
+
+        return `
+  <nav class="nav" id="mainNav">
+    <div class="nav-logo">${logoHTML}</div>
+    <div class="nav-links">
+      <a href="#services">${c.svcLabel.charAt(0) + c.svcLabel.slice(1).toLowerCase()}</a>
+      <a href="#work">${c.projLabel.charAt(0) + c.projLabel.slice(1).toLowerCase()}</a>
+      <a href="#testimonials">Testimonials</a>
+      ${c.showPrCards ? '<a href="#pricing">Pricing</a>' : ""}
+      <a href="#contact" class="nav-cta">Get in Touch</a>
+    </div>
+    <button class="mob-tog" id="mobTog"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="hero-wrap">
+    <div class="hero-mesh" id="heroMesh"></div>
+    <div class="soft-shape soft-shape-1"></div>
+    <div class="soft-shape soft-shape-2"></div>
+    <section class="hero" id="hero" style="text-align:center;align-items:center">
+      <div class="hero-content" style="max-width:680px;text-align:center;margin:0 auto">
+        ${photoHTML}
+        <div class="hero-badge reveal" style="margin-left:auto;margin-right:auto"><span class="hero-dot"></span>${c.badge}</div>
+        <h1 class="hero-h" id="heroH" style="text-align:center">${heroH}</h1>
+        <p class="hero-sub reveal" id="heroSub" style="margin-left:auto;margin-right:auto;text-align:center">${c.heroB}</p>
+        <div class="hero-btns reveal" style="justify-content:center">
+          <a href="#contact" class="btn btn-pri" style="border-radius:50px"><span>${c.ctaP}</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="#work" class="btn btn-sec" style="border-radius:50px">${c.ctaS}</a>
+        </div>
+        ${statsHTML}
+      </div>
+    </section>
+  </div>
+
+  ${!c.isMin ? `<div class="marquee-wrap"><div class="marquee-lbl">Tools & Technologies</div><div class="marquee-track">${[...c.marquee, ...c.marquee].map((m) => `<span class="marquee-item">${m}</span>`).join("")}</div></div>` : ""}
+
+  <div class="sec-wrap" style="position:relative">
+    <div class="soft-shape" style="width:300px;height:300px;background:rgba(125,158,129,.06);top:50px;left:-100px;filter:blur(80px);position:absolute;border-radius:50%;pointer-events:none"></div>
+    <section id="services" style="text-align:center">
+      <div class="sec-label reveal" style="justify-content:center">
+        ${c.svcLabel}
+      </div>
+      <h2 class="sec-h reveal" style="text-align:center">What I Bring to the Table</h2>
+      <p class="sec-p reveal" style="text-align:center;margin-left:auto;margin-right:auto">Focused expertise built through years of solving real problems.</p>
+      <div class="svc-circles">${svcs}</div>
+    </section>
+  </div>
+
+  <div class="sec-divider"><svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="var(--bg-alt)"><path d="M0,80 C360,20 1080,20 1440,80 L1440,80 L0,80 Z"></path></svg></div>
+
+  <div class="sec-wrap sec-alt" style="position:relative">
+    <div class="soft-shape" style="width:350px;height:350px;background:rgba(224,182,193,.06);bottom:-80px;right:-120px;filter:blur(80px);position:absolute;border-radius:50%;pointer-events:none"></div>
+    <section id="work">
+      <div class="sec-label reveal">${c.projLabel}</div>
+      <h2 class="sec-h reveal">${c.projLabel === "CASE STUDIES" ? "Results That Speak for Themselves" : "Selected Projects"}</h2>
+      <p class="sec-p reveal">Each project chosen for the challenge it presented and the outcome it delivered.</p>
+      <div style="margin-top:56px">${projs}</div>
+    </section>
+  </div>
+
+  <div class="sec-divider" style="transform:scaleY(-1)"><svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="var(--bg-alt)"><path d="M0,80 C360,20 1080,20 1440,80 L1440,80 L0,80 Z"></path></svg></div>
+
+  <div class="sec-wrap" style="position:relative">
+    <div class="soft-shape" style="width:280px;height:280px;background:rgba(125,158,129,.05);top:0;left:50%;filter:blur(80px);position:absolute;border-radius:50%;pointer-events:none"></div>
+    <section id="testimonials" style="text-align:center">
+      <div class="sec-label reveal" style="justify-content:center">TESTIMONIALS</div>
+      <h2 class="sec-h reveal" style="text-align:center">Kind Words</h2>
+      <p class="sec-p reveal" style="text-align:center;margin-left:auto;margin-right:auto">What clients and collaborators say about working together.</p>
+      <div class="t-carousel-wrap">
+        <div class="t-carousel-track">${slides}</div>
+        <div class="t-carousel-dots">${carouselDots}</div>
+      </div>
+    </section>
+  </div>
+
+  ${priceSection}
+
+  <div class="sec-wrap"><section id="contact">
+    <div class="cta-block reveal" style="border-radius:32px">
+      <h2 class="sec-h" style="text-align:center">${c.contactH}</h2>
+      <p class="sec-p" style="text-align:center">${c.contactP}</p>
+      <div class="cta-form">
+        <input type="email" class="cta-input" placeholder="your@email.com" style="border-radius:50px"/>
+        <button class="btn btn-acc" style="border-radius:50px">Send</button>
+      </div>
+    </div>
+  </section></div>
+
+  <footer class="footer">
+    <p>&copy; ${new Date().getFullYear()} ${c.brand}. All rights reserved.</p>
+    <div class="footer-links"><a href="#">Twitter</a><a href="#">LinkedIn</a><a href="#">GitHub</a></div>
+  </footer>`;
+      }
+
+      /* ═══════════════════════════════════════════
+   ANIMATIONS
+   ═══════════════════════════════════════════ */
+      /* ═══════════════════════════════════════════
+   TEMPLATE 1: BOLD EDITORIAL BUILDER
+   ═══════════════════════════════════════════ */
+      function buildHTML_ed(c, A) {
+        const isDev = A.type === "Developer",
+          isCopy = A.type === "Copywriter";
+        const words = c.heroT.split(" ");
+        const heroH = words
+          .map((w, i) =>
+            i === c.accentIdx
+              ? `<span class="w aw">${w}</span>`
+              : `<span class="w">${w}</span>`,
+          )
+          .join("");
+
+        let statsHTML = "";
+        if (c.stats)
+          statsHTML = `<div class="hero-stats reveal">${c.stats.map((s) => `<div><div class="h-stat-n"><span class="ctr" data-t="${s.n}">${s.n}</span></div><div class="h-stat-l">${s.l}</div></div>`).join("")}</div>`;
+
+        const mq = [...c.marquee, ...c.marquee]
+          .map((m) => `<span class="marquee-item">${m}</span>`)
+          .join("");
+
+        // Horizontal scroll services
+        const svcs = c.services
+          .map(
+            (s, i) => `
+    <div class="card">
+      <div class="card-num">0${i + 1}</div>
+      <div class="card-ico ${s.clr}"><i data-lucide="${s.ico}"></i></div>
+      <h3 class="card-t">${s.t}</h3>
+      <p class="card-d">${s.d}</p>
+    </div>`,
+          )
+          .join("");
+
+        // Masonry projects
+        const projs = c.projects
+          .map(
+            (p, i) => `
+    <div class="card">
+      <div class="card-img"><div class="card-img-ph ${p.img}"><i data-lucide="image" style="width:32px;height:32px;opacity:.25"></i></div></div>
+      <h3 class="card-t">${p.t}</h3>
+      <p class="card-d">${p.d}</p>
+      ${p.met ? `<div class="card-metric"><span class="cm-n">${p.met.n}</span><span class="cm-l">${p.met.l}</span></div>` : ""}
+      ${p.code && isDev ? `<div class="card-code"><span class="cm">// clean, typed, tested</span><br><span class="kw">export async function</span> <span class="fn">fetchData</span>(id: <span class="fn">string</span>) {<br>&nbsp;&nbsp;<span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">api</span>.<span class="fn">get</span>(<span class="str">\`/v1/\${id}\`</span>);<br>&nbsp;&nbsp;<span class="kw">return</span> res.data;<br>}</div>` : ""}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:16px">${p.tags.map((t) => `<span class="card-tag">${t}</span>`).join("")}</div>
+    </div>`,
+          )
+          .join("");
+
+        // Pull-quote testimonials
+        const tests = c.testimonials
+          .map(
+            (t) => `
+    <div class="t-pullquote reveal">
+      <p class="t-text">"${t.t.replace(/^"|"$/g, "")}"</p>
+      <div class="t-author"><div class="t-av" style="background:${t.c}">${t.av}</div><div><div class="t-name">${t.n}</div><div class="t-role">${t.r}</div></div></div>
+    </div>`,
+          )
+          .join("");
+
+        const brandParts = c.brand.split(" ");
+        const logoHTML =
+          brandParts.length > 1
+            ? brandParts[0] +
+              '<span class="dot">.</span>' +
+              brandParts.slice(1).join(" ")
+            : c.brand.substring(0, c.brand.length - 1) +
+              '<span class="dot">' +
+              c.brand.slice(-1) +
+              "</span>";
+
+        return `
+  <nav class="nav" id="mainNav">
+    <div class="nav-logo">${logoHTML}</div>
+    <div class="nav-links">
+      <a href="#services">${c.svcLabel.charAt(0) + c.svcLabel.slice(1).toLowerCase()}</a>
+      <a href="#work">${c.projLabel.charAt(0) + c.projLabel.slice(1).toLowerCase()}</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#contact" class="nav-cta">Get in Touch</a>
+    </div>
+    <button class="mob-tog" id="mobTog"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="hero-wrap">
+    <div class="hero-mesh" id="heroMesh"></div>
+    <section class="hero" id="hero">
+      <div class="hero-content" style="max-width:800px">
+        <div class="hero-badge reveal"><span class="hero-dot"></span>${c.badge}</div>
+        <h1 class="hero-h" id="heroH">${heroH}</h1>
+        <p class="hero-sub reveal" id="heroSub">${c.heroB}</p>
+        <div class="hero-btns reveal">
+          <a href="#contact" class="btn btn-pri"><span>${c.ctaP}</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="#work" class="btn btn-sec">${c.ctaS}</a>
+        </div>
+        ${statsHTML}
+      </div>
+    </section>
+  </div>
+
+  ${!c.isMin ? `<div class="marquee-wrap"><div class="marquee-lbl">Tools & Technologies</div><div class="marquee-track">${mq}</div></div>` : ""}
+
+  <div class="sec-wrap"><section id="services" style="position:relative">
+    <div class="ed-bg-num reveal">01</div>
+    <div class="sec-label reveal">${c.svcLabel}</div>
+    <h2 class="sec-h reveal">What I Bring to the Table</h2>
+    <p class="sec-p reveal">Focused expertise for ambitious teams and founders.</p>
+    <div class="svc-scroll">${svcs}</div>
+  </section></div>
+
+  <div class="sec-wrap sec-alt"><section id="work" style="position:relative">
+    <div class="ed-bg-num reveal">02</div>
+    <div class="sec-label reveal">${c.projLabel}</div>
+    <h2 class="sec-h reveal">${c.projLabel === "CASE STUDIES" ? "Results That Speak" : "Selected Projects"}</h2>
+    <p class="sec-p reveal">Chosen for the challenge and the outcome.</p>
+    <div class="masonry">${projs}</div>
+  </section></div>
+
+  <div class="sec-wrap"><section id="testimonials" style="position:relative">
+    <div class="ed-bg-num reveal">03</div>
+    <div class="sec-label reveal">TESTIMONIALS</div>
+    <h2 class="sec-h reveal">What They Say</h2>
+    ${tests}
+  </section></div>
+
+  <div class="sec-wrap"><section id="contact">
+    <div class="cta-block reveal">
+      <h2 class="sec-h" style="text-align:center">${c.contactH}</h2>
+      <p class="sec-p" style="text-align:center">${c.contactP}</p>
+      <div class="cta-form">
+        <input type="email" class="cta-input" placeholder="your@email.com"/>
+        <button class="btn btn-acc">Send</button>
+      </div>
+    </div>
+  </section></div>
+
+  <footer class="footer">
+    <p>&copy; ${new Date().getFullYear()} ${c.brand}. All rights reserved.</p>
+    <div class="footer-links"><a href="#">Twitter</a><a href="#">LinkedIn</a><a href="#">GitHub</a></div>
+  </footer>`;
+      }
+
+      /* ═══════════════════════════════════════════
+   TEMPLATE 3: DEVELOPER DASHBOARD BUILDER
+   ═══════════════════════════════════════════ */
+      function buildHTML_dash(c, A) {
+        const isDev = A.type === "Developer";
+
+        let statsHTML = "";
+        if (c.stats)
+          statsHTML = `<div class="hero-stats reveal" style="border-top-color:rgba(6,182,212,.1)">${c.stats.map((s) => `<div><div class="h-stat-n"><span class="ctr" data-t="${s.n}">${s.n}</span></div><div class="h-stat-l">${s.l}</div></div>`).join("")}</div>`;
+
+        // CLI services
+        const cliCmds = {
+          Developer: [
+            "$ fullstack dev --fast",
+            "$ api build --scalable",
+            "$ mobile deploy --cross-platform",
+          ],
+          Designer: [
+            "$ design system --figma",
+            "$ ux audit --research",
+            "$ brand create --identity",
+          ],
+          Copywriter: [
+            "$ copy write --convert",
+            "$ email sequence --nurture",
+            "$ content plan --seo",
+          ],
+          Consultant: [
+            "$ strategy plan --growth",
+            "$ team optimize --process",
+            "$ market launch --gtm",
+          ],
+          Other: [
+            "$ service run --core",
+            "$ skill apply --secondary",
+            "$ bonus deliver --extra",
+          ],
+        };
+        const cmds = cliCmds[A.type] || cliCmds.Other;
+        const svcs = c.services
+          .map(
+            (s, i) => `
+    <div class="cli-card reveal">
+      <div class="cli-prompt"><span class="dollar">$</span> ${cmds[i]?.split("$ ")[1] || s.t.toLowerCase().replace(/\s/g, "-")}</div>
+      <h3 class="cli-title">${s.t}</h3>
+      <p class="cli-desc">${s.d}</p>
+    </div>`,
+          )
+          .join("");
+
+        // GitHub-style project cards
+        const langColors = {
+          React: "#61dafb",
+          TypeScript: "#3178c6",
+          "Node.js": "#339933",
+          PostgreSQL: "#336791",
+          Redis: "#dc382d",
+          Firebase: "#ffca28",
+          "React Native": "#61dafb",
+          "D3.js": "#f9a03c",
+          Figma: "#f24e1e",
+          Sketch: "#f7b500",
+          "UI/UX": "#06b6d4",
+          Brand: "#e07a5f",
+          "Landing Page": "#06b6d4",
+          Email: "#e07a5f",
+          Strategy: "#06b6d4",
+          Operations: "#e07a5f",
+          Growth: "#06b6d4",
+          Default: "#64748b",
+        };
+        const projs = c.projects
+          .map(
+            (p) => `
+    <div class="gh-card reveal">
+      <div class="gh-card-header"><i data-lucide="folder-git-2" style="width:14px;height:14px"></i> ${p.t.toLowerCase().replace(/\s+/g, "-")}</div>
+      <h3 style="font-family:var(--font-display);font-size:1.05rem;font-weight:600;margin-bottom:10px;color:var(--text)">${p.t}</h3>
+      <p class="card-d" style="margin-bottom:16px;font-size:.85rem">${p.d}</p>
+      ${p.met ? `<div class="card-metric" style="border-top-color:rgba(6,182,212,.08)"><span class="cm-n">${p.met.n}</span><span class="cm-l">${p.met.l}</span></div>` : ""}
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:14px">${p.tags.map((t) => `<span class="gh-lang"><span class="gh-lang-dot" style="background:${langColors[t] || langColors.Default}"></span>${t}</span>`).join("")}</div>
+    </div>`,
+          )
+          .join("");
+
+        // Code-comment testimonials
+        const tests = c.testimonials
+          .map(
+            (t) => `
+    <div class="t-code reveal">
+      <div class="t-code-prefix">/**</div>
+      <div class="t-code-text">&nbsp;* "${t.t.replace(/^"|"$/g, "")}"</div>
+      <div class="t-code-author">&nbsp;* — ${t.n}, ${t.r}</div>
+      <div class="t-code-prefix">&nbsp;*/</div>
+    </div>`,
+          )
+          .join("");
+
+        const brandParts = c.brand.split(" ");
+        const logoHTML =
+          brandParts.length > 1
+            ? brandParts[0] +
+              '<span class="dot">.</span>' +
+              brandParts.slice(1).join(" ")
+            : c.brand.substring(0, c.brand.length - 1) +
+              '<span class="dot">' +
+              c.brand.slice(-1) +
+              "</span>";
+
+        return `
+  <div class="dash-grid-overlay"></div>
+  <nav class="nav" id="mainNav">
+    <div class="nav-logo" style="font-family:'JetBrains Mono',monospace;font-size:1rem">${logoHTML}</div>
+    <div class="nav-links">
+      <a href="#services">${c.svcLabel.charAt(0) + c.svcLabel.slice(1).toLowerCase()}</a>
+      <a href="#work">${c.projLabel.charAt(0) + c.projLabel.slice(1).toLowerCase()}</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#contact" class="nav-cta">Get in Touch</a>
+    </div>
+    <button class="mob-tog" id="mobTog"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="hero-wrap">
+    <div class="hero-mesh" id="heroMesh"></div>
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        <div class="hero-badge reveal"><span class="hero-dot"></span>${c.badge}</div>
+        <div class="typing-line" id="typingLine">> <span id="typingText"></span><span class="typing-cursor"></span></div>
+        <h1 class="hero-h" id="heroH" style="font-family:'JetBrains Mono',monospace;font-size:clamp(2.4rem,5vw,3.8rem);letter-spacing:-2px">${c.heroT
+          .split(" ")
+          .map((w, i) =>
+            i === c.accentIdx
+              ? `<span class="w aw">${w}</span>`
+              : `<span class="w">${w}</span>`,
+          )
+          .join("")}</h1>
+        <p class="hero-sub reveal" id="heroSub">${c.heroB}</p>
+        <div class="hero-btns reveal">
+          <a href="#contact" class="btn btn-pri"><span>${c.ctaP}</span></a>
+          <a href="#work" class="btn btn-sec">${c.ctaS}</a>
+        </div>
+        ${statsHTML}
+      </div>
+    </section>
+  </div>
+
+  <div class="sec-wrap"><section id="services">
+    <div class="sec-label reveal">${c.svcLabel}</div>
+    <h2 class="sec-h reveal" style="font-family:'JetBrains Mono',monospace">What I Do</h2>
+    <p class="sec-p reveal">Expertise, delivered through the terminal.</p>
+    <div class="cli-grid">${svcs}</div>
+  </section></div>
+
+  <div class="sec-wrap sec-alt"><section id="work">
+    <div class="sec-label reveal">${c.projLabel}</div>
+    <h2 class="sec-h reveal" style="font-family:'JetBrains Mono',monospace">${c.projLabel === "CASE STUDIES" ? "Case Studies" : "Repositories"}</h2>
+    <p class="sec-p reveal">Pinned projects and recent work.</p>
+    <div class="grid g3" style="margin-top:56px">${projs}</div>
+  </section></div>
+
+  <div class="sec-wrap"><section id="testimonials">
+    <div class="sec-label reveal">TESTIMONIALS</div>
+    <h2 class="sec-h reveal" style="font-family:'JetBrains Mono',monospace">// Code Reviews</h2>
+    <p class="sec-p reveal">Feedback from collaborators and clients.</p>
+    <div style="margin-top:56px;max-width:700px">${tests}</div>
+  </section></div>
+
+  <div class="sec-wrap sec-alt"><section id="contact">
+    <div class="sec-label reveal">CONTACT</div>
+    <h2 class="sec-h reveal" style="font-family:'JetBrains Mono',monospace">${c.contactH}</h2>
+    <div class="terminal-box reveal">
+      <div class="terminal-header">
+        <span class="terminal-dot" style="background:#ff5f56"></span>
+        <span class="terminal-dot" style="background:#ffbd2e"></span>
+        <span class="terminal-dot" style="background:#27c93f"></span>
+      </div>
+      <div class="terminal-line"><span class="hl">$</span> contact --method email</div>
+      <div class="terminal-line"><span class="hl">></span> ${c.contactP}</div>
+      <div class="terminal-input-wrap">
+        <span style="color:var(--accent)">$</span>
+        <input type="email" class="terminal-input" placeholder="your@email.com"/>
+        <button class="btn btn-pri" style="padding:8px 20px;font-size:.82rem">Send</button>
+      </div>
+    </div>
+  </section></div>
+
+  <footer class="footer">
+    <p>&copy; ${new Date().getFullYear()} ${c.brand}. All rights reserved.</p>
+    <div class="footer-links"><a href="#">Twitter</a><a href="#">LinkedIn</a><a href="#">GitHub</a></div>
+  </footer>`;
+      }
+
+      /* ═══════════════════════════════════════════
+   TEMPLATE 4: VIRTUAL ASSISTANT BUILDER
+   ═══════════════════════════════════════════ */
+      function buildHTML_va(c, A) {
+        const brandParts = c.brand.split(" ");
+        const logoHTML =
+          brandParts.length > 1
+            ? brandParts[0] +
+              '<span class="dot">.</span>' +
+              brandParts.slice(1).join(" ")
+            : c.brand.substring(0, c.brand.length - 1) +
+              '<span class="dot">' +
+              c.brand.slice(-1) +
+              "</span>";
+
+        const words = c.heroT.split(" ");
+        const heroH = words
+          .map((w, i) =>
+            i === c.accentIdx
+              ? `<span class="w aw">${w}</span>`
+              : `<span class="w">${w}</span>`,
+          )
+          .join("");
+
+        let photoHTML = "";
+        if (A.photo === "Yes, prominently")
+          photoHTML = `<div class="avatar-lg reveal">${c.brand.substring(0, 2).toUpperCase()}</div>`;
+        else if (A.photo === "Small & subtle")
+          photoHTML = `<div class="avatar-sm reveal">${c.brand.substring(0, 2).toUpperCase()}</div>`;
+
+        let statsHTML = "";
+        if (c.stats)
+          statsHTML = `<div class="hero-stats reveal">${c.stats.map((s) => `<div><div class="h-stat-n"><span class="ctr" data-t="${s.n}">${s.n}</span></div><div class="h-stat-l">${s.l}</div></div>`).join("")}</div>`;
+
+        const mq = [...c.marquee, ...c.marquee]
+          .map((m) => `<span class="marquee-item">${m}</span>`)
+          .join("");
+
+        // Checkmark service list
+        const svcList = c.services
+          .map(
+            (s) => `<li class="reveal"><span class="va-chk"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>${s.t}</li>`,
+          )
+          .join("");
+
+        // Testimonials with hours-saved
+        const hoursSaved = ["12+", "8+", "15+"];
+        const tests = c.testimonials
+          .map(
+            (t, i) => `
+    <div class="va-test-card reveal">
+      <div class="va-test-saved">${hoursSaved[i] || "10+"} hours saved/week</div>
+      <p class="va-test-quote">${t.t}</p>
+      <div class="va-test-author"><div class="va-test-av" style="background:${t.c}">${t.av}</div><div><div class="va-test-name">${t.n}</div><div class="va-test-role">${t.r}</div></div></div>
+    </div>`,
+          )
+          .join("");
+
+        // Pricing (reuse shared pattern)
+        let priceSection = "";
+        if (c.showPrCards) {
+          const pCards = c.pricing
+            .map(
+              (p) => `
+      <div class="pr-card ${p.feat ? "feat" : ""} reveal">
+        <div class="pr-tier">${p.tier}</div>
+        <div class="pr-price">${p.price}<span>${p.per}</span></div>
+        <p class="pr-desc">${p.d}</p>
+        <ul class="pr-feats">${p.feats.map((f) => `<li><span class="pr-chk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></span>${f}</li>`).join("")}</ul>
+        <a href="#va-cta" class="btn ${p.feat ? "btn-acc" : "btn-sec"}" style="width:100%;justify-content:center">${p.feat ? "Get Started" : "Learn More"}</a>
+      </div>`,
+            )
+            .join("");
+          priceSection = `<div class="sec-wrap sec-alt"><section id="pricing">
+      <div class="sec-label reveal">PRICING</div>
+      <h2 class="sec-h reveal">${c.priceH}</h2>
+      <p class="sec-p reveal">Transparent packages designed to match where you are and where you're headed.</p>
+      <div class="pr-grid">${pCards}</div>
+    </section></div>`;
+        } else {
+          priceSection = `<div class="sec-wrap sec-alt"><section id="pricing">
+      <div class="sec-label reveal">PRICING</div>
+      <h2 class="sec-h reveal">${c.priceH}</h2>
+      <p class="sec-p reveal">Every project starts with a conversation. I'll put together a tailored proposal based on your goals.</p>
+      <div style="margin-top:40px" class="reveal"><a href="#va-cta" class="btn btn-pri">${c.priceCTA}</a></div>
+    </section></div>`;
+        }
+
+        // Tech stack badges
+        const techTools = [
+          { name: "Gmail", yrs: "5+ years" },
+          { name: "Outlook", yrs: "4+ years" },
+          { name: "Calendly", yrs: "3+ years" },
+          { name: "Asana", yrs: "4+ years" },
+          { name: "Trello", yrs: "3+ years" },
+          { name: "Slack", yrs: "5+ years" },
+          { name: "Zoom", yrs: "4+ years" },
+          { name: "Google Drive", yrs: "5+ years" },
+          { name: "Notion", yrs: "3+ years" },
+          { name: "HubSpot", yrs: "2+ years" },
+        ];
+        const techBadges = techTools
+          .map(
+            (t) =>
+              `<span class="va-tech-badge reveal"><span class="va-tech-tip">${t.yrs} experience</span>${t.name}</span>`,
+          )
+          .join("");
+
+        // FAQ items
+        const faqs = [
+          {
+            q: "What time zone are you in?",
+            a: "I operate in EST/EDT, but I'm flexible with scheduling and can adjust to your preferred hours for real-time collaboration.",
+          },
+          {
+            q: "Do you sign NDAs?",
+            a: "Absolutely. I'm happy to sign an NDA before we start working together. Confidentiality is a top priority.",
+          },
+          {
+            q: "What's your average response time?",
+            a: "During business hours, I typically respond within 1-2 hours. For urgent matters, I'm available via Slack for near-instant communication.",
+          },
+          {
+            q: "Can I scale up/down hours month to month?",
+            a: "Yes! Flexibility is built into how I work. You can adjust your hours each month based on your current needs — no long-term lock-in.",
+          },
+          {
+            q: "Do you use my tools or your own?",
+            a: "I adapt to your existing tech stack. Whether it's your project management tool, CRM, or communication platform — I'll work within your systems.",
+          },
+        ];
+        const faqHTML = faqs
+          .map(
+            (f) => `
+    <div class="va-faq-item">
+      <button class="va-faq-q" onclick="this.parentElement.classList.toggle('open')">${f.q}<span class="va-faq-icon">+</span></button>
+      <div class="va-faq-a">${f.a}</div>
+    </div>`,
+          )
+          .join("");
+
+        return `
+  <nav class="nav" id="mainNav">
+    <div class="nav-logo">${logoHTML}</div>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#process">Process</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#faq">FAQ</a>
+      ${c.showPrCards ? '<a href="#pricing">Pricing</a>' : ""}
+      <a href="#va-cta" class="nav-cta">Book a Call</a>
+    </div>
+    <button class="mob-tog" id="mobTog"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="hero-wrap">
+    <div class="hero-mesh" id="heroMesh"></div>
+    <div class="fl fl-1"></div><div class="fl fl-2"></div>
+    <div class="fl fl-3" data-parallax="0.3"></div>
+    <div class="fl fl-4" data-parallax="0.5"></div>
+    <section class="hero" id="hero">
+      <div class="hero-content">
+        ${photoHTML}
+        <div class="hero-badge reveal"><span class="hero-dot"></span>${c.badge}</div>
+        <h1 class="hero-h" id="heroH">${heroH}</h1>
+        <p class="hero-sub reveal" id="heroSub">${c.heroB}</p>
+        <div class="hero-btns reveal">
+          <a href="#va-cta" class="btn btn-pri"><span>Book a Discovery Call</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+          <a href="#services" class="btn btn-sec">See Services</a>
+        </div>
+        ${statsHTML}
+        <div class="va-trust-row reveal">
+          <span class="va-trust-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>5+ years experience</span>
+          <span class="va-trust-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>24h response</span>
+          <span class="va-trust-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>NDA ready</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  ${!c.isMin ? `<div class="marquee-wrap"><div class="marquee-lbl">Tools & Technologies</div><div class="marquee-track">${mq}</div></div>` : ""}
+
+  <div class="sec-wrap"><section id="services">
+    <div class="sec-label reveal">SERVICES</div>
+    <h2 class="sec-h reveal">What I Can Handle for You</h2>
+    <p class="sec-p reveal">So you can focus on the work that actually moves the needle.</p>
+    <ul class="va-svc-list">${svcList}</ul>
+    <p class="va-svc-note reveal">Custom packages available — let's talk about what you need.</p>
+  </section></div>
+
+  <div class="sec-divider"><svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="var(--bg-alt)"><path d="M0,80 C360,20 1080,20 1440,80 L1440,80 L0,80 Z"></path></svg></div>
+
+  <div class="sec-wrap sec-alt"><section id="process">
+    <div class="sec-label reveal">HOW IT WORKS</div>
+    <h2 class="sec-h reveal">Simple as 1, 2, 3</h2>
+    <p class="sec-p reveal">No complicated onboarding. Just a clear path to getting the support you need.</p>
+    <div class="va-timeline">
+      <div class="va-step reveal">
+        <div class="va-step-num">1</div>
+        <h4>Discovery Call</h4>
+        <p>15-minute call to understand your systems, pain points, and goals.</p>
+      </div>
+      <div class="va-step reveal">
+        <div class="va-step-num">2</div>
+        <h4>1-Week Trial</h4>
+        <p>No commitment. See the results before you decide to continue.</p>
+      </div>
+      <div class="va-step reveal">
+        <div class="va-step-num">3</div>
+        <h4>Ongoing Support</h4>
+        <p>Weekly check-ins via Slack. Scale up or down as you need.</p>
+      </div>
+    </div>
+
+    <div class="va-availability" id="vaAvailability">
+      <div class="va-avail-status">
+        <span class="va-avail-dot green" id="vaAvailDot"></span>
+        <span id="vaAvailText">Checking availability…</span>
+      </div>
+    </div>
+  </section></div>
+
+  <div class="sec-divider" style="transform:scaleY(-1)"><svg viewBox="0 0 1440 80" preserveAspectRatio="none" fill="var(--bg-alt)"><path d="M0,80 C360,20 1080,20 1440,80 L1440,80 L0,80 Z"></path></svg></div>
+
+  <div class="sec-wrap"><section id="tech">
+    <div class="sec-label reveal">TECH STACK</div>
+    <h2 class="sec-h reveal">Tools I Work With Daily</h2>
+    <p class="sec-p reveal">I adapt to your existing systems — no learning curve on your end.</p>
+    <div class="va-tech-grid">${techBadges}</div>
+  </section></div>
+
+  <div class="sec-wrap">
+    <section id="testimonials">
+      <div class="sec-label reveal">TESTIMONIALS</div>
+      <h2 class="sec-h reveal">Time They Got Back</h2>
+      <p class="sec-p reveal">Real results from real clients — measured in hours saved.</p>
+      <div class="va-test-grid">${tests}</div>
+    </section>
+  </div>
+
+  ${priceSection}
+
+  <div class="sec-wrap"><section id="faq">
+    <div class="sec-label reveal">FAQ</div>
+    <h2 class="sec-h reveal">Common Questions</h2>
+    <p class="sec-p reveal">Everything you need to know before we start working together.</p>
+    <div class="va-faq">${faqHTML}</div>
+  </section></div>
+
+  <div class="sec-wrap"><section id="va-cta">
+    <div class="va-final-cta reveal">
+      <h2>Let's start with a free 30-min systems audit</h2>
+      <p>No obligation. Just a conversation about how I can help streamline your workflow.</p>
+      <a href="mailto:hello@${c.brand.toLowerCase().replace(/\s+/g, "")}.com" class="btn btn-pri"><span>Claim Your Audit</span> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
+      <p class="va-fine-print">No obligation. Just a conversation.</p>
+    </div>
+  </section></div>
+
+  <footer class="footer">
+    <p>&copy; ${new Date().getFullYear()} ${c.brand}. All rights reserved.</p>
+    <div class="footer-links"><a href="#">Twitter</a><a href="#">LinkedIn</a><a href="#">GitHub</a></div>
+  </footer>`;
+      }
+
+      /* ═══════════════════════════════════════════
+   TEMPLATE-SPECIFIC ANIMATIONS
+   ═══════════════════════════════════════════ */
+      function initTypingEffect(A) {
+        const el = document.getElementById("typingText");
+        if (!el) return;
+        const brand = A.brand || "Developer";
+        const phrases = [
+          `console.log("Hello, I'm ${brand}")`,
+          `console.log("I build things that work")`,
+          `console.log("Let's ship something great")`,
+        ];
+        let pi = 0,
+          ci = 0,
+          deleting = false;
+        function tick() {
+          const phrase = phrases[pi];
+          if (!deleting) {
+            el.textContent = phrase.substring(0, ci + 1);
+            ci++;
+            if (ci >= phrase.length) {
+              setTimeout(() => {
+                deleting = true;
+                tick();
+              }, 2000);
+              return;
+            }
+            setTimeout(tick, 50 + Math.random() * 30);
+          } else {
+            el.textContent = phrase.substring(0, ci - 1);
+            ci--;
+            if (ci <= 0) {
+              deleting = false;
+              pi = (pi + 1) % phrases.length;
+              setTimeout(tick, 400);
+              return;
+            }
+            setTimeout(tick, 25);
+          }
+        }
+        tick();
+      }
+
+      function initCarousel() {
+        const track = document.querySelector(".t-carousel-track");
+        const dots = document.querySelectorAll(".t-carousel-dot");
+        if (!track || !dots.length) return;
+        let idx = 0;
+        const count = track.children.length;
+        function goTo(i) {
+          idx = i;
+          track.style.transform = `translateX(-${idx * 100}%)`;
+          dots.forEach((d, di) => d.classList.toggle("active", di === idx));
+        }
+        dots.forEach((d, i) => d.addEventListener("click", () => goTo(i)));
+        setInterval(() => goTo((idx + 1) % count), 5000);
+      }
+
+      function initAvailability() {
+        const dot = document.getElementById("vaAvailDot");
+        const txt = document.getElementById("vaAvailText");
+        if (!dot || !txt) return;
+        const day = new Date().getDate();
+        if (day <= 25) {
+          dot.className = "va-avail-dot green pulse";
+          txt.textContent = "Accepting new clients \u2022 3 spots left this month";
+        } else {
+          dot.className = "va-avail-dot red";
+          txt.textContent = "At capacity \u2014 join waitlist";
+        }
+      }
+
+      function initAnim(A) {
+        gsap.registerPlugin(ScrollTrigger);
+
+        const hm = document.getElementById("heroMesh");
+        if (hm) new Mesh(hm, window._mc1, window._mc2);
+
+        // Kinetic heading
+        const h = document.getElementById("heroH");
+        if (h) {
+          const ws = h.querySelectorAll(".w");
+          gsap.fromTo(
+            ws,
+            { opacity: 0, y: 24, rotateX: 30 },
+            {
+              opacity: 1,
+              y: 0,
+              rotateX: 0,
+              duration: 0.7,
+              stagger: 0.08,
+              ease: "power2.out",
+              delay: 0.15,
+            },
+          );
+        }
+
+        // Sub colour shift
+        const sub = document.getElementById("heroSub");
+        if (sub)
+          gsap.fromTo(
+            sub,
+            { color: "var(--text-light)" },
+            {
+              color: "var(--accent2)",
+              duration: 3,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            },
+          );
+
+        // Reveals
+        document.querySelectorAll(".reveal").forEach((el) => {
+          gsap.fromTo(
+            el,
+            { opacity: 0, y: 32 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.8,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 90%",
+                toggleActions: "play none none none",
+              },
+            },
+          );
+        });
+
+        // Grid staggers
+        document.querySelectorAll(".grid,.grid-asym,.pr-grid").forEach((g) => {
+          gsap.fromTo(
+            g.children,
+            { opacity: 0, y: 40 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.7,
+              stagger: 0.1,
+              ease: "power2.out",
+              scrollTrigger: {
+                trigger: g,
+                start: "top 85%",
+                toggleActions: "play none none none",
+              },
+            },
+          );
+        });
+
+        // Parallax
+        document.querySelectorAll("[data-parallax]").forEach((el) => {
+          const s = parseFloat(el.dataset.parallax);
+          gsap.to(el, {
+            y: () => -ScrollTrigger.maxScroll(window) * s * 0.15,
+            ease: "none",
+            scrollTrigger: {
+              trigger: document.body,
+              start: "top top",
+              end: "bottom bottom",
+              scrub: 1.5,
+            },
+          });
+        });
+
+        // Scroll progress
+        const sp = document.getElementById("scrollProg");
+        window.addEventListener("scroll", () => {
+          sp.style.width =
+            (window.scrollY /
+              (document.documentElement.scrollHeight - window.innerHeight)) *
+              100 +
+            "%";
+        });
+
+        // Nav shrink
+        const nav = document.getElementById("mainNav");
+        if (nav)
+          window.addEventListener("scroll", () =>
+            nav.classList.toggle("shrink", window.scrollY > 60),
+          );
+
+        // Button micro-interactions
+        document.querySelectorAll(".btn").forEach((b) => {
+          b.addEventListener("mousedown", () =>
+            gsap.to(b, { scale: 0.97, duration: 0.1 }),
+          );
+          b.addEventListener("mouseup", () =>
+            gsap.to(b, { scale: 1, duration: 0.25, ease: "elastic.out(1,.4)" }),
+          );
+          b.addEventListener("mouseleave", () =>
+            gsap.to(b, { scale: 1, duration: 0.25, ease: "power2.out" }),
+          );
+        });
+
+        // Counters
+        document.querySelectorAll(".ctr").forEach((el) => {
+          const target = el.dataset.t;
+          ScrollTrigger.create({
+            trigger: el,
+            start: "top 90%",
+            once: true,
+            onEnter: () => {
+              const pfx = target.match(/^[^0-9.]*/)[0],
+                sfx = target.match(/[^0-9.]*$/)[0];
+              const numStr = target.replace(pfx, "").replace(sfx, "");
+              const num = parseFloat(numStr);
+              if (isNaN(num)) {
+                el.textContent = target;
+                return;
+              }
+              const dec = numStr.includes(".");
+              const o = { v: 0 };
+              gsap.to(o, {
+                v: num,
+                duration: 1.5,
+                ease: "power2.out",
+                onUpdate: () => {
+                  el.textContent =
+                    pfx + (dec ? o.v.toFixed(1) : Math.round(o.v)) + sfx;
+                },
+              });
+            },
+          });
+        });
+
+        bindHovers();
+        bindMagnets();
+      }
+    </script>
+  </body>
+</html>
